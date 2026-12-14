@@ -5,7 +5,7 @@ const pc=/cumpl|avance|pct|tasa|porc|tc_|nps/i;function fmt(v,f){if(v==null||v==
 let tm;function sched(){clearTimeout(tm);tm=setTimeout(render,0)}
 function render(){document.querySelectorAll('[data-draw]').forEach(el=>{const n=el.dataset.draw,fn=draws[n];try{if(fn)fn(el);else if(el.dataset.field){const d=data((el.dataset.source||'').split(/\s+/)[0]),r=d.data&&d.data[0];el.textContent=r?fmt(r[el.dataset.field],el.dataset.field):'—'}}catch(e){console.error(n,e)}})}
 window.dash={draw:(n,fn)=>{draws[n]=fn;sched()},calc:(n,c)=>{calcs[n]=c;sched()},data,params:()=>Object.assign({},P),setParams:o=>{for(const k in o){if(o[k]===''||o[k]==null)delete P[k];else P[k]=o[k]}try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(P)))}catch(e){}sched()},setLink:()=>{}};
-window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 14-12-2026, 1:09:10 p. m.</p><meta name="dash-one-writer">
+window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 14-12-2026, 13:50</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
 .pu { --pu-azul: #104990; --pu-azul-2: #2B6CC4; --pu-azul-3: #E8F0FB; --pu-amarillo: #FCC200; --pu-amarillo-2: #FFF6D6; --pu-tinta: #111827;
@@ -401,6 +401,10 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
 
   <section class="pu-sec" id="asesores" hidden>
     <h2>Ventas por asesor comercial</h2>
+    <div class="pu-chartbox" id="g-ase">
+      <p class="pu-legend"><span><i class="pu-sw-azul"></i>Ventas</span><span><i class="pu-sw-amarillo"></i>Meta individual</span><span><i class="pu-sw-rojo"></i>Bajo 54 % de su meta</span></p>
+      <div class="pu-chart" data-draw="c-ase" data-source="ventas_asesor"></div>
+    </div>
     <div class="pu-wrap">
       <table class="pu-t" data-source="ventas_asesor" data-row-key="asesor">
         <thead><tr><th class="l" data-field="asesor">Asesor comercial</th><th data-field="meta">Meta mes</th><th data-field="ventas">Ventas</th><th data-field="avance_meta">Avance meta</th><th data-field="cumplimiento_hoy">Cumplimiento hoy</th><th data-field="facturadas">Facturadas</th><th data-field="abiertas">Abiertas</th><th data-field="abiertas_sin_abono">Sin abono</th><th class="l" data-field="patentes">Patentes</th></tr></thead>
@@ -408,10 +412,6 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
       </table>
     </div>
     <p class="pu-note">Ventas del Informe Diario; patentes de Llaima: (F) facturada, (A) abierta. Avance meta = ventas ÷ meta del mes. Cumplimiento hoy = ventas ÷ lo que debería llevar a hoy. Sin abono = venta abierta sin pagos registrados. Los jefes de sucursal no tienen meta individual: sus ventas van en una fila aparte (en cursiva) y suman a la sucursal. Los leads de cada asesor están en Leads.</p>
-    <details class="pu-more"><summary>Ver gráfico de ventas vs meta</summary><div class="pu-chartbox" id="g-ase">
-      <p class="pu-legend"><span><i class="pu-sw-azul"></i>Ventas</span><span><i class="pu-sw-amarillo"></i>Meta individual</span><span><i class="pu-sw-rojo"></i>Bajo 54 % de su meta</span></p>
-      <div class="pu-chart" data-draw="c-ase" data-source="ventas_asesor"></div>
-    </div></details>
   </section>
 
   <section class="pu-sec" id="leads-cal" hidden><div data-draw="leads-cal" data-source="leads_calidad leads_descartes leads_validos compra_otra_zona tiempos_contacto leads_cuadre"></div></section>
@@ -500,11 +500,11 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
       <div class="pu-kpi" id="k-cz-2"><span>Ambos tenían lead</span><b data-draw="k-cz-2" data-source="ventas_cruzadas">—</b><i>el que vendió también tenía su propio lead</i></div>
     </div>
     <div class="pu-grid2">
-      <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-cruz">
+      <div class="pu-chartbox" id="g-cruz">
         <h3>Leads que terminaron en venta de otro asesor, por dueño del lead</h3>
         <p class="pu-legend"><span><i class="pu-sw-rojo"></i>Lead de otro asesor</span><span><i class="pu-sw-amarillo"></i>Contacto relacionado</span><span><i class="pu-sw-gris"></i>Ambos tenían lead</span></p>
         <div class="pu-chart sm" data-draw="c-cruz" data-source="ventas_cruzadas"></div>
-      </div></details>
+      </div>
       <div class="pu-wrap">
         <table class="pu-t" data-source="ventas_cruzadas">
           <thead><tr><th class="l">Lead de</th><th class="l">Vendió</th><th class="l">Patente (unidad)</th><th>Lead → venta</th><th class="l">Estado del lead</th></tr></thead>
@@ -621,11 +621,11 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <details class="pu-more" id="cn-more"><summary>Ver el detalle caso a caso (notas de crédito, ventas perdidas, retomadas y cotizaciones canceladas)</summary>
     <h2 id="nc-det">Notas de crédito del mes</h2>
     <div class="pu-grid2">
-      <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-nc">
+      <div class="pu-chartbox" id="g-nc">
         <h3>Notas de crédito por sucursal</h3>
         <p class="pu-legend"><span><i class="pu-sw-rojo"></i>Restan en noviembre</span><span><i class="pu-sw-gris"></i>Refacturadas (se netean)</span></p>
         <div class="pu-chart sm" data-draw="c-nc" data-source="notas_credito"></div>
-      </div></details>
+      </div>
       <div class="pu-wrap">
         <table class="pu-t" data-source="notas_credito" data-row-key="patente">
           <thead><tr><th class="l" data-field="sucursal">Sucursal</th><th class="l" data-field="asesor">Asesor comercial</th><th class="l" data-field="patente">Patente (unidad)</th><th class="l" data-field="estado">Factura</th><th data-field="anulada">Anulada</th><th class="l" data-field="refacturada">Efecto en noviembre</th></tr></thead>
@@ -692,11 +692,11 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <div data-draw="asc-dic" data-source="asc_dic asc_clientes"></div>
     <template id="asc-nov">
     <h2>ASC por sucursal</h2>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-asc">
+    <div class="pu-chartbox" id="g-asc">
       <h3>Embudo ASC por sucursal</h3>
       <p class="pu-legend"><span><i class="pu-sw-gris"></i>Base asignada</span><span><i class="pu-sw-celeste"></i>Cotizados</span><span><i class="pu-sw-azul"></i>Aprobados</span><span><i class="pu-sw-amarillo"></i>Ventas</span></p>
       <div class="pu-chart" data-draw="c-asc" data-source="embudo canales"></div>
-    </div></details>
+    </div>
     <p class="pu-pend">Santander y Forum: la separación por financiera se carga cuando adjuntes las bases del mes de cada una. Por ahora las cifras son el total de la base.</p>
     <p class="pu-note">ASC = cotizaciones con crédito aprobado en octubre que no terminaron en compra (base Forum), asignadas por sucursal en noviembre. No confundir con aprobados de noviembre sin compra (pestaña F&amp;I).</p>
     <div class="pu-wrap">
@@ -717,11 +717,11 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
 
   <section class="pu-sec" id="renovaciones" hidden>
     <h2>Renovaciones por sucursal</h2>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-renovaciones">
+    <div class="pu-chartbox" id="g-renovaciones">
       <h3>Embudo de renovaciones por sucursal</h3>
       <p class="pu-legend"><span><i class="pu-sw-gris"></i>Base asignada</span><span><i class="pu-sw-celeste"></i>Cotizados</span><span><i class="pu-sw-azul"></i>Aprobados</span><span><i class="pu-sw-amarillo"></i>Ventas</span></p>
       <div class="pu-chart" data-draw="c-renovaciones" data-source="embudo canales"></div>
-    </div></details>
+    </div>
     <p class="pu-pend">Santander y Forum: la separación por financiera se carga cuando adjuntes las bases del mes de cada una. Por ahora las cifras son el total de la base.</p>
     <div class="pu-wrap">
       <table class="pu-t" data-source="embudo canales">
@@ -740,6 +740,11 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   </section>
 
   <section class="pu-sec" id="empresa" hidden>
+    <div class="pu-chartbox" id="g-emp">
+      <h3>Leads de empresas por sucursal y estado</h3>
+      <p class="pu-legend"><span><i class="pu-sw-verde"></i>Calificado</span><span><i class="pu-sw-azul"></i>En gestión</span><span><i class="pu-sw-rojo"></i>Descartado</span></p>
+      <div class="pu-chart sm" data-draw="c-emp" data-source="empresa_nov"></div>
+    </div>
     <h2>Ventas de noviembre a clientes empresa</h2>
     <div class="pu-wrap">
       <table class="pu-t" data-source="ventas_detalle" data-row-key="patente">
@@ -749,11 +754,6 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     </div>
     <p class="pu-note">Ventas cuya oportunidad en Llaima tiene "Tipo de cliente" = Persona Jurídica. Es el dato oficial de Llaima; no depende del IVA ni de si es mayorista.</p>
     <h2>Leads de clientes empresa en noviembre</h2>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-emp">
-      <h3>Leads de empresas por sucursal y estado</h3>
-      <p class="pu-legend"><span><i class="pu-sw-verde"></i>Calificado</span><span><i class="pu-sw-azul"></i>En gestión</span><span><i class="pu-sw-rojo"></i>Descartado</span></p>
-      <div class="pu-chart sm" data-draw="c-emp" data-source="empresa_nov"></div>
-    </div></details>
     <div class="pu-wrap">
       <table class="pu-t" data-source="empresa_nov" data-row-key="rut">
         <thead><tr><th class="l" data-field="sucursal">Sucursal</th><th class="l" data-field="asesor">Asesor comercial</th><th class="l" data-field="cliente">Empresa</th><th class="l" data-field="rut">RUT</th><th data-field="creado">Creado</th><th class="l" data-field="estado">Estado</th><th class="l" data-field="motivo">Motivo descarte</th><th class="l" data-field="unidad">Patente y unidad</th><th class="l" data-field="origen">Origen</th></tr></thead>
@@ -776,10 +776,10 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     </div>
     <p class="pu-note">Informe Diario modificado el 30-11 09:30. Incluye ventas abiertas, por eso no coincide con el PBI. Aprobados de noviembre sin compra = aprobados − créditos. TC aprobados = créditos ÷ aprobados; PNT crédito = créditos ÷ ventas.</p>
     <h2>F&amp;I zona según PBI (solo facturado, corte 17-11)</h2>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-fi">
+    <div class="pu-chartbox" id="g-fi">
       <p class="pu-legend"><span><i class="pu-sw-verde"></i>Sobre meta</span><span><i class="pu-sw-amarillo"></i>Bajo meta, sobre 90 %</span><span><i class="pu-sw-rojo"></i>Alerta</span><span><i class="pu-sw-gris"></i>Meta</span></p>
       <div class="pu-chart" data-draw="c-fi" data-source="fi_zona"></div>
-    </div></details>
+    </div>
     <div class="pu-wrap">
       <table class="pu-t" data-source="fi_zona" data-row-key="indicador">
         <thead><tr><th class="l" data-field="indicador">Indicador</th><th data-field="real">Real</th><th data-field="meta">Meta</th><th class="l" data-field="detalle">Detalle</th></tr></thead>
@@ -790,7 +790,6 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   </section>
 
   <section class="pu-sec" id="nps" hidden>
-    <div data-draw="nps-mes" data-source="nps_mes"></div>
     <div class="pu-nps-head" id="nps-head">
       <div><h2>NPS diciembre (mes en curso) · Zona Temuco/Valdivia</h2><p class="pu-note">Mismo corte que el reporte de Joaquín Cáceres (Gerencia): encuestas de ventas facturadas desde el 01-12 · reporte al 14-12 11:16 · meta NPS 80 · en gris, noviembre cerrado como referencia.</p></div>
     </div>
@@ -826,23 +825,24 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
         <tbody data-draw="t-nps-ase"></tbody>
       </table>
     </div>
+    <div data-draw="nps-mes" data-source="nps_mes"></div>
     <p class="pu-note">NPS = % promotores (nota 9-10) − % detractores (0-6) sobre las respuestas del mes. Perdida = el correo llegó al cliente (entregado, leído o encuesta abierta) y venció sin respuesta tras 7 días: falta de gestión del asesor comercial. Correo con error = rechazado, rebotado, no válido o no enviado: hay que corregir el correo del cliente en la venta; no cuenta como perdida. Con pocas respuestas por asesor comercial, una sola encuesta mueve mucho su NPS.</p>
   </section>
 
   <section class="pu-sec" id="dps" hidden>
     <h2>Unidades DPS de la zona</h2>
-    <div class="pu-wrap"><table class="pu-t"><thead><tr><th class="l">Sucursal</th><th>Stock total</th><th>Unidades DPS en stock</th><th>% DPS sobre el stock</th><th>DPS con 180 días o más</th></tr></thead><tbody data-draw="t-dpsst" data-source="inventario dps_zona"></tbody></table></div>
-    <p class="pu-note">% DPS sobre el stock = unidades DPS que siguen en stock o en negociación ÷ stock total de la sucursal (Pulso › Det. Inventario, 24-11).</p>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-dps">
+    <div class="pu-chartbox" id="g-dps">
       <h3>Unidades DPS en stock por sucursal</h3>
       <p class="pu-legend"><span><i class="pu-sw-rojo"></i>180 días o más</span><span><i class="pu-sw-amarillo"></i>120 a 179 días</span><span><i class="pu-sw-verde"></i>Vendidas desde el 02-11</span></p>
       <div class="pu-chart" data-draw="c-dps" data-source="dps_zona"></div>
-    </div></details>
-    <details class="pu-more"><summary>Ver gráfico</summary><div class="pu-chartbox" id="g-dps2">
+    </div>
+    <div class="pu-chartbox" id="g-dps2">
       <h3>Unidades aún en stock: días en stock y leads recibidos</h3>
       <p class="pu-legend"><span><i class="pu-sw-azul"></i>5 leads o más: hay interés, empujar el cierre</span><span><i class="pu-sw-amarillo"></i>1 a 4 leads</span><span><i class="pu-sw-rojo"></i>Sin leads</span></p>
       <div class="pu-chart" data-draw="c-dps2" data-source="dps_zona"></div>
-    </div></details>
+    </div>
+    <div class="pu-wrap"><table class="pu-t"><thead><tr><th class="l">Sucursal</th><th>Stock total</th><th>Unidades DPS en stock</th><th>% DPS sobre el stock</th><th>DPS con 180 días o más</th></tr></thead><tbody data-draw="t-dpsst" data-source="inventario dps_zona"></tbody></table></div>
+    <p class="pu-note">% DPS sobre el stock = unidades DPS que siguen en stock o en negociación ÷ stock total de la sucursal (Pulso › Det. Inventario, 24-11).</p>
     <div class="pu-wrap">
       <table class="pu-t" data-source="dps_zona" data-row-key="patente">
         <thead><tr><th class="l" data-field="patente">Patente</th><th class="l" data-field="unidad">Unidad</th><th data-field="dps">DPS</th><th data-field="precio_credito">Precio crédito</th><th data-field="bono">Bono</th><th class="l" data-field="estado">Estado</th><th data-field="leads">Leads desde 02-11</th><th data-field="leads_activos">Activos</th><th class="l" data-field="asesores_leads">Asesores con leads</th></tr></thead>
@@ -2398,13 +2398,13 @@ dash.draw('leads-cal', (el) => {
   ks.append(kpi('Leads digitales asignados (Pulso)', pz.leads_asignados != null ? N(pz.leads_asignados) : '—', `cifra oficial de Gerencia${!f && pz.leads_recibidos ? ' · ' + N(pz.leads_recibidos) + ' digitales recibidos en la zona' : ''}`, true), kpi('Leads en Llaima', N(n), 'todos los canales y responsables, del 01-12 al 14-12 (desglose abajo)'), kpi('Leads válidos', N(va), `${P1(pc(va, n))} % de los recibidos · con RUT, sin duplicar`, true), kpi('Duplicados', N(S(Q, 'duplicados')), 'con RUT, pero repetidos'), kpi('Sin RUT', N(S(Q, 'sin_rut')), 'no se pueden cruzar con Finex'), kpi('Inválidos', N(S(Q, 'invalidos')), 'datos inválidos, error o lista negra'),
     kpi('Descartados en menos de 24 h', N(d24), `de ${dA} descartados por asesores`), kpi('Descartados con menos de 4 acciones', N(d4), `${Math.round(pc(d4, dA))} % · mínimo exigido 4 acciones`, true), kpi('Acciones promedio al descartar', P1(dA ? DS.reduce((a, r) => a + r.acciones, 0) / dA : 0), 'llamadas, WhatsApp y tareas realizadas'), kpi('Horas promedio hasta el descarte', P1(dA ? DS.reduce((a, r) => a + r.horas, 0) / dA : 0) + ' h', 'desde la creación del lead'));
   out.appendChild(ks);
-  const CU = dash.data('leads_cuadre').status === 'ok' ? PU.rows('leads_cuadre').filter((r) => !f || r.sucursal === f) : [];
+  const CUE = []; const CU = dash.data('leads_cuadre').status === 'ok' ? PU.rows('leads_cuadre').filter((r) => !f || r.sucursal === f) : [];
   if (CU.length) { const T = (k) => CU.reduce((a, r) => a + (+r[k] || 0), 0); const sg = (v) => (v > 0 ? '+' : '') + v;
     const cr = (r) => row([r.sucursal, r.llaima_total, r.bot, r.otros_canales, r.digitales_asesor, r.dig_validos, r.dig_duplicados, r.dig_sin_rut, r.dig_invalidos, [r.pulso_asignados, 'c-ok'], [sg(r.diferencia), Math.abs(r.diferencia) > 10 ? 'c-warn' : ''], [r.otros_detalle, 'l']]);
-    out.append(E('h2', '', 'Cuadre de leads: Llaima → Pulso'), E('p', 'pu-note', 'Leads en Llaima = en bot o sistema + otros canales + digitales con asesor. Pulso cuenta solo los digitales asignados a un asesor: esa es la cifra oficial.'),
+    CUE.push(E('h2', '', 'Cuadre de leads: Llaima → Pulso'), E('p', 'pu-note', 'Leads en Llaima = en bot o sistema + otros canales + digitales con asesor. Pulso cuenta solo los digitales asignados a un asesor: esa es la cifra oficial.'),
       tbl(['Sucursal', 'Leads en Llaima', 'En bot o sistema', 'Otros canales', 'Digitales con asesor (Llaima)', 'Válidos', 'Duplicados', 'Sin RUT', 'Inválidos', 'Asignados en Pulso', 'Llaima − Pulso', 'Detalle otros canales'], CU.map(cr), CU.length > 1 ? row(['Total zona', T('llaima_total'), T('bot'), T('otros_canales'), T('digitales_asesor'), T('dig_validos'), T('dig_duplicados'), T('dig_sin_rut'), T('dig_invalidos'), T('pulso_asignados'), sg(T('diferencia')), ''], 'tot') : null),
       E('p', 'pu-note', 'En bot o sistema = leads que quedaron en Paula IA o Supervisor sin llegar a un asesor. Otros canales = contact center, renovaciones, aprobados sin cursar, rescate, RRSS del ejecutivo, salón y prospección (no son leads digitales). Digitales = sitio web (propio, marca y marketplace) y campañas Ads. La diferencia Llaima − Pulso es criterio de Pulso (no cuenta algunos duplicados y asigna por tienda) y no se puede cruzar lead a lead. Fuente: Llaima 14-12 09:10 · Pulso › Cierre Digital › Ejecutivo 14-12 09:25.')); }
-  const bx = E('div', 'pu-chartbox'); bx.appendChild(E('h3', '', 'Descartes por asesor comercial · clic para filtrar la sucursal')); const lg = E('p', 'pu-legend'); [['#C62828', 'Descartado en menos de 24 h'], ['#E0A100', 'Más de 24 h, pero con menos de 4 acciones'], ['#2E7D32', 'Con 4 o más acciones']].forEach(([c, t]) => { const s = E('span'), i = E('i'); i.style.background = c; s.append(i, t); lg.appendChild(s); }); bx.appendChild(lg); const ch = E('div', 'pu-chart'); bx.appendChild(ch); out.appendChild(bx);
+  const bx = E('div', 'pu-chartbox'); bx.appendChild(E('h3', '', 'Descartes por asesor comercial · clic para filtrar la sucursal')); const lg = E('p', 'pu-legend'); [['#C62828', 'Descartado en menos de 24 h'], ['#E0A100', 'Más de 24 h, pero con menos de 4 acciones'], ['#2E7D32', 'Con 4 o más acciones']].forEach(([c, t]) => { const s = E('span'), i = E('i'); i.style.background = c; s.append(i, t); lg.appendChild(s); }); bx.appendChild(lg); const ch = E('div', 'pu-chart'); bx.appendChild(ch); out.appendChild(bx); out.append(...CUE);
   const by = {}; DS.forEach((r) => { const k = r.asesor + '|' + r.sucursal; (by[k] = by[k] || []).push(r); });
   const sucs = PU.SUCS.filter((s) => Q.some((r) => r.sucursal === s));
   const grp = (rs) => [S(rs, 'leads'), S(rs, 'validos'), S(rs, 'duplicados'), S(rs, 'sin_rut'), S(rs, 'invalidos')];
@@ -2444,12 +2444,11 @@ dash.draw('nps-mes', (el) => {
   const nN = s('nov_resp'), nNps = nps(s('nov_prom'), s('nov_det'), nN), dN = s('dic_resp'), dNps = nps(s('dic_prom'), s('dic_det'), dN), env = s('dic_enviadas');
   const out = E('div', 'v2-col');
   const dif = dNps != null && nNps != null ? dNps - nNps : null;
-  const bar = E('div', 'v2-bar ' + (dNps != null && dNps >= 70 ? 'ok' : (dNps != null && dNps >= 50 ? 'warn' : 'bad'))); bar.append(E('b', '', `NPS ${f || 'zonal'} diciembre: ${fmt(dNps)}`), E('span', '', `${dN} ${dN === 1 ? 'respuesta' : 'respuestas'}: ${s('dic_prom')} promotor${s('dic_prom') === 1 ? '' : 'es'}, ${s('dic_neu')} neutro${s('dic_neu') === 1 ? '' : 's'}, ${s('dic_det')} detractor${s('dic_det') === 1 ? '' : 'es'}`), E('span', '', `Noviembre cerró en ${fmt(nNps)}${dif != null ? ' (' + (dif >= 0 ? '+' : '') + P1(dif) + ' pts)' : ''}`), E('span', '', `${s('dic_vigentes')} por responder · ${s('dic_vencidas')} vencidas`)); out.appendChild(bar);
+  const bar = E('div', 'v2-bar ' + (dNps != null && dNps >= 70 ? 'ok' : (dNps != null && dNps >= 50 ? 'warn' : 'bad'))); bar.append(E('b', '', `NPS ${f || 'zonal'} diciembre: ${fmt(dNps)}`), E('span', '', `${dN} ${dN === 1 ? 'respuesta' : 'respuestas'}: ${s('dic_prom')} promotor${s('dic_prom') === 1 ? '' : 'es'}, ${s('dic_neu')} neutro${s('dic_neu') === 1 ? '' : 's'}, ${s('dic_det')} detractor${s('dic_det') === 1 ? '' : 'es'}`), E('span', '', `Noviembre cerró en ${fmt(nNps)}${dif != null ? ' (' + (dif >= 0 ? '+' : '') + P1(dif) + ' pts)' : ''}`), E('span', '', `${s('dic_vigentes')} por responder · ${s('dic_vencidas')} vencidas`));
   const ks = E('div', 'pu-kpis');
   ks.append(kpi('NPS diciembre (mes en curso)', fmt(dNps), dN ? `${dN} ${dN === 1 ? 'respuesta' : 'respuestas'} · lo que se presenta en Gerencia` : 'sin respuestas aún', true), kpi('NPS noviembre (cerrado)', fmt(nNps), `${nN} respuestas · ${s('nov_prom')} promotores, ${s('nov_neu')} neutros, ${s('nov_det')} detractores`),
     kpi('Encuestas de diciembre', String(env), 'de ventas facturadas desde el 01-12'), kpi('Por responder (vigentes)', String(s('dic_vigentes')), 'enviadas hace 7 días o menos: gestionar hoy'), kpi('Vencidas sin respuesta', String(s('dic_vencidas')), 'pasaron 7 días: ya no cuentan'), kpi('Tasa de respuesta diciembre', fmt(env ? 100 * s('dic_respondidas') / env : null), `${s('dic_respondidas')} de ${env} · ${s('dic_error')} con correo con error`));
-  out.appendChild(ks);
-  out.append(E('h2', '', 'Por sucursal'), tbl(['Sucursal', 'NPS diciembre', 'Respuestas dic.', 'Encuestas dic.', 'Por responder', 'Vencidas', 'Correo con error', 'NPS noviembre', 'Respuestas nov.'], S.map((r) => row([r.sucursal, [fmt(r.dic_nps), k(r.dic_nps)], r.dic_resp, r.dic_enviadas, [r.dic_vigentes, r.dic_vigentes ? 'c-warn' : ''], [r.dic_vencidas, r.dic_vencidas ? 'c-bad' : ''], r.dic_error, [fmt(r.nov_nps), k(r.nov_nps)], r.nov_resp])),
+  if (false) out.append(E('h2', '', 'Por sucursal'), tbl(['Sucursal', 'NPS diciembre', 'Respuestas dic.', 'Encuestas dic.', 'Por responder', 'Vencidas', 'Correo con error', 'NPS noviembre', 'Respuestas nov.'], S.map((r) => row([r.sucursal, [fmt(r.dic_nps), k(r.dic_nps)], r.dic_resp, r.dic_enviadas, [r.dic_vigentes, r.dic_vigentes ? 'c-warn' : ''], [r.dic_vencidas, r.dic_vencidas ? 'c-bad' : ''], r.dic_error, [fmt(r.nov_nps), k(r.nov_nps)], r.nov_resp])),
     S.length > 1 ? row(['Total zona', fmt(dNps), dN, env, s('dic_vigentes'), s('dic_vencidas'), s('dic_error'), fmt(nNps), nN], 'tot') : null));
   const RS = D.data.filter((r) => r.tipo === 'resp' && (!f || r.sucursal === f));
   if (RS.length) out.append(E('h2', '', `Respuestas de diciembre · ${RS.length}`), tbl(['Sucursal', 'Asesor comercial', 'Cliente', 'Respondida', 'Nota', 'Categoría', 'Comentario del cliente'], RS.map((r) => row([r.sucursal, r.asesor, r.cliente, r.respondida, r.nota, [r.categoria, r.categoria === 'Promotor' ? 'c-ok' : (r.categoria === 'Neutro' ? 'c-warn' : 'c-bad')], [r.motivo || '—', 'l']])), row([`Total: ${RS.length}`, '', '', '', '', '', ''], 'tot')));
