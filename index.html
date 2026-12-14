@@ -5,7 +5,7 @@ const pc=/cumpl|avance|pct|tasa|porc|tc_|nps/i;function fmt(v,f){if(v==null||v==
 let tm;function sched(){clearTimeout(tm);tm=setTimeout(render,0)}
 function render(){document.querySelectorAll('[data-draw]').forEach(el=>{const n=el.dataset.draw,fn=draws[n];try{if(fn&&typeof fn==='object'){el.__st=el.__st||(fn.mount?fn.mount(el)||{}:{});if(fn.update)fn.update(el,el.__st)}else if(fn)fn(el);else if(el.dataset.field){const d=data((el.dataset.source||'').split(/\s+/)[0]),r=d.data&&d.data[0];el.textContent=r?fmt(r[el.dataset.field],el.dataset.field):'—'}}catch(e){console.error(n,e)}})}
 window.dash={draw:(n,fn)=>{draws[n]=fn;sched()},calc:(n,c)=>{calcs[n]=c;sched()},data,params:()=>Object.assign({},P),setParams:o=>{for(const k in o){if(o[k]===''||o[k]==null)delete P[k];else P[k]=o[k]}try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(P)))}catch(e){}sched()},setLink:()=>{}};
-window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script><script id="redibujo">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 14-12-2026, 17:50</p><meta name="dash-one-writer">
+window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script><script id="redibujo">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 14-12-2026, 17:59</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
 .pu { --pu-azul: #104990; --pu-azul-2: #2B6CC4; --pu-azul-3: #E8F0FB; --pu-amarillo: #FCC200; --pu-amarillo-2: #FFF6D6; --pu-tinta: #111827;
@@ -2334,7 +2334,7 @@ dash.draw('pat-buscar', (el) => {
   const inp = E('input'); inp.type = 'search'; inp.placeholder = 'Patente'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Patente'); inp.style.cssText = 'font:inherit;font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 14px;border:2px solid var(--pu-azul);border-radius:10px;width:100%;max-width:320px';
   bx.appendChild(inp); const res = E('div'); res.style.marginTop = '12px'; bx.appendChild(res); wrap.appendChild(bx);
   const card = (r) => { const d = E('section', 'v2-det'); d.style.borderTopColor = TC[r.tono] || 'var(--pu-azul)';
-    const h = E('header'); const b = E('b', '', `${r.patente}${r.unidad ? ' (' + r.unidad + ')' : ''}`); b.style.fontSize = '1.3rem'; const st = E('span', '', r.estado); st.style.cssText = `background:${TC[r.tono]};color:#fff;border-radius:99px;padding:5px 14px;font-weight:700;white-space:nowrap`; h.append(b, st); d.appendChild(h);
+    const h = E('header'); const b = E('b', '', `${r.patente}${r.unidad ? ' (' + r.unidad + ')' : ''}`); b.style.fontSize = '1.3rem'; const st = E('span', '', r.estado); st.style.cssText = `background:${TC[r.tono]};color:#fff;border-radius:99px;padding:5px 14px;font-weight:700;white-space:nowrap`; h.append(b, st); d.appendChild(h); if (r.ubicacion) { const u = E('p', 'pu-note', `📍 Ubicación: ${(r.ubicacion || '').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bCpa\b/, 'CPA').replace(/\bSais\b/, 'SAIS')} (${(r.stock_estado || '').toLowerCase()})`); u.style.cssText = 'margin:0 0 8px;font-size:14px;font-weight:600;color:var(--color-fg)'; d.appendChild(u); }
     let H = r.historial || []; if (typeof H === 'string') { try { H = JSON.parse(H); } catch (x) { H = []; } } if (!Array.isArray(H)) H = []; const OP = /Centraliz|Validaci|Facturaci|Cotizaci|Negociaci/;
     const pd = (s) => { if (!s) return null; const p = s.split('-').map(Number); return new Date(p[2] ? 2000 + p[2] : 2026, p[1] - 1, p[0]); };
     const hace = (s) => { const x = pd(s); if (!x) return ''; const n = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - x) / 864e5)); return n === 0 ? 'hoy' : n === 1 ? 'hace 1 día' : `hace ${n} días`; };
@@ -2342,7 +2342,9 @@ dash.draw('pat-buscar', (el) => {
     const disp = r.tono === 'ok' ? ['Sí', 'c-ok'] : (r.estado === 'Vendida' ? ['No · vendida', 'c-bad'] : (/con abono/.test(r.estado) ? [`No · tiene abono (ver con ${ev ? ev.asesor : 'el asesor'})`, 'c-bad'] : [`Consultar · apartada sin abono (${ev ? ev.asesor : 'asesor'})`, 'c-warn']));
     const F = []; const add = (k, v, cls) => F.push([k, v, cls || '']);
     add('Disponible', disp[0], disp[1]);
-    add('Ubicación', r.stock_estado ? `${r.stock_sucursal} · ${r.ubicacion || r.stock_estado}` : (r.estado === 'Vendida' ? 'Fuera de stock' : 'No está en stock de la zona'));
+    const tit = (x) => (x || '').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()).replace(/\bCpa\b/, 'CPA').replace(/\bSais\b/, 'SAIS');
+    if (r.stock_estado) add('Sucursal de venta', r.stock_sucursal);
+    else add('Ubicación física', r.estado === 'Vendida' ? 'Fuera de stock (vendida)' : 'No está en el stock de la zona (Pulso 14-12)', 'c-bad');
     if (ev) { const ab = Math.max(ev.pagos, 0) + ev.vpp, val = ab + ev.credito + Math.max(ev.saldo, 0);
       add(r.estado === 'Vendida' ? 'Vendida en' : 'Vendiéndose en', `${ev.sucursal} · ${ev.asesor}`);
       add(r.estado === 'Vendida' ? 'Facturada' : 'Abierta desde', r.estado === 'Vendida' ? `${ev.facturada} (${hace(ev.facturada)})` : `${ev.creada} (${hace(ev.creada)})`);
@@ -2359,7 +2361,7 @@ dash.draw('pat-buscar', (el) => {
     const L = q.length >= 2 ? R.filter((r) => r.patente.includes(q)).slice(0, 12) : [];
     if (L.length === 1) { res.replaceChildren(card(L[0])); return; }
     if (!L.length) { res.replaceChildren(E('p', 'pu-note', `No encontré ${q}: no tiene oportunidades con pago, VPP o factura en Llaima desde octubre ni está en el stock de la zona.`)); return; }
-    const ul = E('div', 'v2-row'); L.forEach((r) => { const c = E('button', 'v2-chip', `${r.patente} · ${r.estado}`); c.type = 'button'; c.style.borderColor = TC[r.tono]; c.addEventListener('click', () => { inp.value = r.patente; show(); }); ul.appendChild(c); }); res.replaceChildren(ul); };
+    const ul = E('div', 'v2-row'); L.forEach((r) => { const c = E('button', 'v2-chip', `${r.patente} · ${r.estado}${r.stock_sucursal ? ' · ' + r.stock_sucursal : ''}`); c.type = 'button'; c.style.borderColor = TC[r.tono]; c.addEventListener('click', () => { inp.value = r.patente; show(); }); ul.appendChild(c); }); res.replaceChildren(ul); };
   inp.addEventListener('input', show); show();
   const SUM = {}; R.forEach((r) => { SUM[r.estado] = (SUM[r.estado] || 0) + 1; });
   wrap.appendChild(E('p', 'pu-note', 'Solo zona Temuco-Valdivia · Llaima 14-12 09:20 · stock Pulso 14-12. Abono = pagos + VPP (el crédito no es abono).'));
