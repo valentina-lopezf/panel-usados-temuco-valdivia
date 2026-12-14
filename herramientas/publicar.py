@@ -8,7 +8,7 @@ Uso:
               esos datasets dentro de window.__DATA; el resto queda como estaba.
 --html/--js : código actual del panel (files/index.html y files/v2.js del artefacto).
               Si se dan, reemplazan el cuerpo de la página (v2.js queda incrustado).
-Los indicadores calculados (zona, nps_zona, etc.) se recalculan solos en el navegador.
+Incluye d3.min.js (librería de gráficos, en el repositorio). Los indicadores calculados (zona, nps_zona, etc.) se recalculan solos en el navegador.
 """
 import argparse, json, os, re, datetime, sys
 ap = argparse.ArgumentParser(); ap.add_argument('--datos'); ap.add_argument('--html'); ap.add_argument('--js'); ap.add_argument('--salida', default='index.html')
@@ -35,6 +35,8 @@ if a.html and a.js:
     body = '<p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el X</p>' + html + '</body></html>'
 ahora = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).strftime('%d-%m-%Y, %H:%M')
 body = re.sub(r'Versión publicada el [^<]*', 'Versión publicada el ' + ahora, body, count=1)
+if 'src="d3.min.js"' not in head:
+    head = head.replace('<script>window.__DATA=', '<script src="d3.min.js"></script><script>window.__DATA=', 1)
 out = head + esc(json.dumps(D, ensure_ascii=False, separators=(',', ':'))) + shim_end + body
 open(a.salida, 'w', encoding='utf-8').write(out)
 print('listo', a.salida, len(out), 'bytes · datasets actualizados:', ', '.join(cambiados) or 'ninguno', '· código:', 'nuevo' if a.html else 'sin cambios')
