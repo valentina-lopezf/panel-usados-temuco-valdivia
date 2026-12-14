@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Arma el index.html publicado a partir del index.html actual del repositorio.
+
+Uso:
+  python3 herramientas/publicar.py [--datos DIR] [--html INDEX.html --js V2.js]
+
+--datos DIR : carpeta con archivos <dataset>.json ({"rows":[...]} o lista). Reemplaza
+              esos datasets dentro de window.__DATA; el resto queda como estaba.
+--html/--js : código actual del panel (files/index.html y files/v2.js del artefacto).
+              Si se dan, reemplazan el cuerpo de la página (v2.js queda incrustado).
+Los indicadores calculados (zona, nps_zona, etc.) se recalculan solos en el navegador.
+"""
+import argparse, json, os, re, datetime, sys
+ap = argparse.ArgumentParser(); ap.add_argument('--datos'); ap.add_argument('--html'); ap.add_argument('--js'); ap.add_argument('--salida', default='index.html')
+a = ap.parse_args()
+base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html')
+s = open(base, encoding='utf-8').read()
+i = s.index('window.__DATA=') + len('window.__DATA=')
+D, end = json.JSONDecoder().raw_decode(s, i)
+head, rest = s[:i], s[end:]
+cambiados = []
+if a.datos:
+    for f in sorted(os.listdir(a.datos)):
+        if not f.endswith('.json'): continue
+        j = json.load(open(os.path.join(a.datos, f), encoding='utf-8'))
+        rows = j if isinstance(j, list) else j.get('rows')
+        if not isinstance(rows, list): print('omitido', f, file=sys.stderr); continue
+        D[f[:-5]] = rows; cambiados.append(f[:-5])
+esc = lambda t: re.sub(r'</script', r'<\\/script', t, flags=re.I)
+k = rest.index('</head><body>') + len('</head><body>')
+shim_end, body = rest[:k], rest[k:]
+if a.html and a.js:
+    html = open(a.html, encoding='utf-8').read(); js = open(a.js, encoding='utf-8').read()
+    html = re.sub(r'<script\s+src=["\']v2\.js["\']\s*></script>', lambda m: '<script>' + esc(js) + '</script>', html, count=1, flags=re.I)
+    body = '<p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el X</p>' + html + '</body></html>'
+ahora = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).strftime('%d-%m-%Y, %H:%M')
+body = re.sub(r'Versión publicada el [^<]*', 'Versión publicada el ' + ahora, body, count=1)
+out = head + esc(json.dumps(D, ensure_ascii=False, separators=(',', ':'))) + shim_end + body
+open(a.salida, 'w', encoding='utf-8').write(out)
+print('listo', a.salida, len(out), 'bytes · datasets actualizados:', ', '.join(cambiados) or 'ninguno', '· código:', 'nuevo' if a.html else 'sin cambios')
