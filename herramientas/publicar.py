@@ -40,6 +40,10 @@ if 'src="d3.min.js"' not in head:
 FIX = "<script id=\"redibujo\">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script>"
 if 'id="redibujo"' not in shim_end:
     shim_end = shim_end.replace('</head><body>', FIX + '</head><body>', 1)
+SHIMFIX_A = "const n=el.dataset.draw,fn=draws[n];try{if(fn)fn(el);"
+SHIMFIX_B = "const n=el.dataset.draw,fn=draws[n];try{if(fn&&typeof fn==='object'){el.__st=el.__st||(fn.mount?fn.mount(el)||{}:{});if(fn.update)fn.update(el,el.__st)}else if(fn)fn(el);"
+if SHIMFIX_A in head and SHIMFIX_B not in head: head = head.replace(SHIMFIX_A, SHIMFIX_B, 1)
+if SHIMFIX_A in shim_end and SHIMFIX_B not in shim_end: shim_end = shim_end.replace(SHIMFIX_A, SHIMFIX_B, 1)
 out = head + esc(json.dumps(D, ensure_ascii=False, separators=(',', ':'))) + shim_end + body
 open(a.salida, 'w', encoding='utf-8').write(out)
 print('listo', a.salida, len(out), 'bytes · datasets actualizados:', ', '.join(cambiados) or 'ninguno', '· código:', 'nuevo' if a.html else 'sin cambios')
