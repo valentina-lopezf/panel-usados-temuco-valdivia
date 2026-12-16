@@ -5,7 +5,7 @@ const pc=/cumpl|avance|pct|tasa|porc|tc_|nps/i;function fmt(v,f){if(v==null||v==
 let tm;function sched(){clearTimeout(tm);tm=setTimeout(render,0)}
 function render(){document.querySelectorAll('[data-draw]').forEach(el=>{const n=el.dataset.draw,fn=draws[n];try{if(fn&&typeof fn==='object'){el.__st=el.__st||(fn.mount?fn.mount(el)||{}:{});if(fn.update)fn.update(el,el.__st)}else if(fn)fn(el);else if(el.dataset.field){const d=data((el.dataset.source||'').split(/\s+/)[0]),r=d.data&&d.data[0];el.textContent=r?fmt(r[el.dataset.field],el.dataset.field):'—'}}catch(e){console.error(n,e)}})}
 window.dash={draw:(n,fn)=>{draws[n]=fn;sched()},calc:(n,c)=>{calcs[n]=c;sched()},data,params:()=>Object.assign({},P),setParams:o=>{for(const k in o){if(o[k]===''||o[k]==null)delete P[k];else P[k]=o[k]}try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(P)))}catch(e){}sched()},setLink:()=>{}};
-window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script><script id="redibujo">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 16-12-2026, 16:21</p><meta name="dash-one-writer">
+window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',sched);})();</script><script id="redibujo">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script></head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 16-12-2026, 16:39</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
 .pu { --pu-azul: #104990; --pu-azul-2: #2B6CC4; --pu-azul-3: #E8F0FB; --pu-amarillo: #FCC200; --pu-amarillo-2: #FFF6D6; --pu-tinta: #111827;
@@ -2094,7 +2094,7 @@ dash.draw('ldesc2', (el) => { if (!ready(el, ['leads_descartados', 'leads_nov'])
   };
   const run = () => {
     document.querySelectorAll('table').forEach((tb) => {
-      const body = tb.tBodies[0]; if (!body) return;
+      const body = tb.tBodies[0]; if (!body || tb.classList.contains('pc-at') || tb.dataset.notot) return;
       const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1]; const nc = hr ? hr.cells.length : (body.rows[0] ? body.rows[0].cells.length : 0); if (nc < 2) return;
       const rows = [...body.rows].filter((r) => r.cells.length === nc && r.style.display !== 'none');
       const own = tb.querySelector('tfoot.pu-autotot');
@@ -2377,6 +2377,23 @@ dash.draw('pat-buscar', (el) => {
       if (r.jefe_tel) { const t = String(r.jefe_tel).replace(/\D/g, '').slice(-9); const a = E('a', '', '☎ +56 ' + t.replace(/^(\d)(\d{4})(\d{4})$/, '$1 $2 $3')); a.href = 'tel:+56' + t; lk.appendChild(a); }
       J.appendChild(lk); if (r.gerente_zonal || r.supervisor) J.appendChild(E('p', 'pc-mut', [r.gerente_zonal && 'Gerente zonal: ' + r.gerente_zonal, r.supervisor && 'Supervisor: ' + r.supervisor].filter(Boolean).join(' · '))); grid.appendChild(J); }
     d.appendChild(grid);
+    // alternativas similares del stock nacional
+    const pr0 = r.precio_contado || r.precio, y0 = +r.anio || null, k0 = r.km != null ? +r.km : null;
+    if (pr0 && pr0 > 100000) { const nz = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+      const C = []; R.forEach((x) => { if (x.patente === r.patente || x.status_venta !== 'Disponible' || !/sucursal|tránsito|traslado|taller/i.test(x.stock_estado || '')) return; const p = x.precio_contado || x.precio; if (!p || Math.abs(p - pr0) / pr0 > 0.12) return; const y = +x.anio || null, k = x.km != null ? +x.km : 0; if (y0 && y && Math.abs(y - y0) > 2) return; if (k0 != null && Math.abs(k - k0) > 40000) return;
+        const zona = !!x.stock_sucursal, seg = x.carroceria && x.carroceria === r.carroceria; let s = (zona ? 30 : 0) + (seg ? 20 : 0) + (nz(x.marca) === nz(r.marca) ? 12 : 0) + (nz(x.modelo) === nz(r.modelo) ? 8 : 0) + 100 * (pr0 - p) / pr0 + 4 * ((y || 0) - (y0 || 0)) + 6 * ((k0 || 0) - k) / 30000 + (x.stock_estado === 'En sucursal' ? 6 : 0) - Math.min(10, (x.leads_30 || 0) / 3);
+        const why = []; if (p < pr0) why.push(`$${((pr0 - p) / 1e6).toFixed(1).replace('.', ',')} MM más barato`); if (y && y0 && y > y0) why.push(`${y - y0} año${y - y0 > 1 ? 's' : ''} más nuevo`); if (k0 != null && k < k0 - 5000) why.push(`${Math.round((k0 - k) / 1000)} mil km menos`); if (zona) why.push(`en ${x.stock_sucursal}`);
+        C.push([s, x, p, why.join(' · ') || 'Similar en precio, año y km', seg]); });
+      C.sort((a, b) => b[0] - a[0]); const mods = {}; const L = []; C.forEach((c) => { if (L.length >= 6) return; const kk = nz(c[1].marca + ' ' + c[1].modelo); if ((mods[kk] = (mods[kk] || 0) + 1) > 2) return; L.push(c); });
+      const A = E('div', 'pc-pan pc-alt'); A.appendChild(E('h4', '', `Alternativas para ofrecer (${L.length} de ${C.length} similares en stock)`));
+      if (!L.length) A.appendChild(E('p', 'pc-mut', 'No hay unidades disponibles con precio ±12 %, año ±2 y ±40 mil km.'));
+      else { const t = E('table', 'pc-at'); const hr = t.createTHead().insertRow(); [['Patente', 'l'], ['Unidad', 'l'], ['Precio', 'n'], ['Diferencia', 'n'], ['Km', 'n'], ['Tipo', 'l'], ['Dónde está', 'l'], ['Leads 30 días', 'n'], ['Por qué ofrecerla', 'l']].forEach(([x, c]) => { const th = E('th', c, x); hr.appendChild(th); });
+        const tb = t.createTBody(); L.forEach(([, x, p, why, seg]) => { const tr = tb.insertRow(); const td = (v, c) => { const e = tr.insertCell(); e.className = c || 'l'; e.textContent = v; return e; };
+          const pb = td(x.patente, 'l b'); pb.style.cursor = 'pointer'; pb.title = 'Ver ficha'; pb.addEventListener('click', () => { inp.value = x.patente; show(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+          td(`${[x.marca, x.modelo].filter(Boolean).join(' ')} ${x.anio || ''}${x.version ? ' · ' + x.version : ''}`); td(m(p), 'n'); const df = td((p - pr0 > 0 ? '+' : p < pr0 ? '−' : '') + '$' + (Math.abs(p - pr0) / 1e6).toFixed(1).replace('.', ',') + ' MM', 'n'); df.style.color = p <= pr0 ? '#15803D' : '#B91C1C';
+          td(N(x.km) + ' km', 'n'); td(`${x.carroceria || '—'}${seg ? '' : ' (otro tipo)'}`); td(`${(x.ubicacion || '').toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())} · ${(x.stock_estado || '').toLowerCase()}`); td(String(x.leads_30 ?? '—'), 'n'); td(why); });
+        const w = E('div', 'pc-atw'); w.appendChild(t); A.appendChild(w); A.appendChild(E('p', 'pc-mut', 'Stock disponible de todo el país (Pulso) con precio ±12 %, año ±2 y ±40 mil km. Se priorizan nuestra zona, mismo tipo de auto, marca y modelo, menor precio, más nuevo, menos km, ya en sucursal y menos leads compitiendo. Haz clic en la patente para ver su ficha.')); }
+      d.appendChild(A); }
     // venta en Llaima
     if (ev || H.length) { const V = E('div', 'pc-pan pc-llaima'); V.appendChild(E('h4', '', 'Venta en Llaima (zona Temuco–Valdivia)')); const rows = [];
       if (ev) { const ab = Math.max(ev.pagos, 0) + ev.vpp, val = ab + ev.credito + Math.max(ev.saldo, 0);
@@ -2965,7 +2982,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 })();
 </script><script>
 (() => {
-  const mm = (v) => v == null ? '—' : '$' + (v / 1e6).toLocaleString('es-CL', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' MM';
+  const mm = (v) => v == null ? '—' : (v < 0 ? '−' : '') + '$' + (Math.abs(v) / 1e6).toLocaleString('es-CL', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' MM';
   dash.draw('t-ab4', (tb) => { if (!PU.status(tb, 'ventas_abiertas', 11)) return; tb.replaceChildren();
     const L = (PU.rows('ventas_abiertas') || []).filter((r) => (!PU.suc() || r.sucursal === PU.suc()) && (r.mas_4_dias || r.pagada_completa)).sort((a, b) => (b.dias_abierta || 0) - (a.dias_abierta || 0));
     if (!L.length) { const tr = tb.insertRow(); PU.td(tr, 'Sin ventas abiertas de más de 4 días ni pagadas sin facturar', 'l').colSpan = 11; return; }
@@ -3023,8 +3040,8 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
         PU.td(tr, r.asesor, 'l'); PU.td(tr, `${r.cliente}${r.telefono ? ' · ' + r.telefono : ''}`, 'l'); PU.td(tr, `${r.creado} · ${r.estado_lead}`); PU.td(tr, `${r.patente} ${r.unidad}${r.km != null ? ' · ' + PU.num(r.km) + ' km' : ''}`, 'l');
         PU.td(tr, r.situacion_unidad, /Vendida|venta/.test(r.situacion_unidad) ? 'pu-bad' : 'pu-warn'); PU.td(tr, MM(r.precio)); PU.td(tr, b ? `${b.patente} ${b.unidad} · ${MM(b.precio)} · ${b.concesionario}` : 'Sin alternativa similar', 'l'); PU.td(tr, b ? b.por_que : '—', 'l'); PU.td(tr, PU.num(A.length));
         const dr = tb.insertRow(); dr.className = 'alt-row'; dr.hidden = true; const dc = dr.insertCell(); dc.colSpan = 9;
-        const t = E('table'); const hd = t.createTHead().insertRow(); ['Patente', 'Unidad', 'Versión', 'Precio', 'Diferencia', 'Km', 'Tipo', 'Dónde está', 'Estado', 'Leads 30 días', 'Por qué ofrecerla'].forEach((h) => hd.appendChild(E('th', '', h)));
-        const bd = t.createTBody(); A.forEach((a) => { const q = bd.insertRow(); [a.patente, a.unidad, a.version, MM(a.precio), (a.dif_precio > 0 ? '+' : '') + MM(a.dif_precio), PU.num(a.km), a.carroceria + (a.mismo_segmento ? '' : ' (otro segmento)'), `${a.concesionario}${a.ubicacion && a.ubicacion !== a.concesionario ? ' · ' + a.ubicacion : ''}`, a.estado, PU.num(a.leads_30), a.por_que].forEach((v, i) => { const c = q.insertCell(); c.textContent = v; if (i === 4) c.style.color = a.dif_precio <= 0 ? '#15803D' : '#B91C1C'; }); });
+        const t = E('table', 'pc-at'); t.dataset.notot = '1'; const NC = [3, 4, 5, 9]; const hd = t.createTHead().insertRow(); ['Patente', 'Unidad', 'Versión', 'Precio', 'Diferencia', 'Km', 'Tipo', 'Dónde está', 'Estado', 'Leads 30 días', 'Por qué ofrecerla'].forEach((h, i) => hd.appendChild(E('th', NC.includes(i) ? 'n' : 'l', h)));
+        const bd = t.createTBody(); A.forEach((a) => { const q = bd.insertRow(); [a.patente, a.unidad, a.version, MM(a.precio), (a.dif_precio > 0 ? '+' : a.dif_precio < 0 ? '−' : '') + MM(Math.abs(a.dif_precio)), PU.num(a.km), a.carroceria + (a.mismo_segmento ? '' : ' (otro segmento)'), `${a.concesionario}${a.ubicacion && a.ubicacion !== a.concesionario ? ' · ' + a.ubicacion : ''}`, a.estado, PU.num(a.leads_30), a.por_que].forEach((v, i) => { const c = q.insertCell(); c.textContent = v; c.className = i === 0 ? 'l b' : NC.includes(i) ? 'n' : 'l'; if (i === 4) c.style.color = a.dif_precio <= 0 ? '#15803D' : '#B91C1C'; }); });
         dc.appendChild(t); tr.addEventListener('click', () => { dr.hidden = !dr.hidden; }); }); });
     const t = tb.insertRow(); t.className = 'tot'; PU.td(t, 'Total', 'l'); const c1 = PU.td(t, `${R.length} leads`, 'l'); c1.colSpan = 8; });
   // ---- renovación + ASC
@@ -3052,7 +3069,19 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 .pc-jw{display:flex;gap:12px;align-items:center}.pc-av{width:44px;height:44px;border-radius:50%;background:#104990;color:#FCC200;display:flex;align-items:center;justify-content:center;font-weight:800}
 .pc-jw b{display:block;font-size:15px}.pc-jw span{font-size:12px;color:#6B7280}.pc-lk{display:flex;flex-direction:column;gap:6px;margin-top:10px}.pc-lk a{color:#104990;font-weight:700;text-decoration:none;white-space:nowrap}.pc-lk a:hover{text-decoration:underline}
 .pc-pan dd.okv{color:#15803D}.pc-mg{height:8px;background:#F3F4F6;border-radius:99px;margin-top:10px;overflow:hidden}.pc-mg i{display:block;height:100%;border-radius:99px}.pc-mg i.ok{background:#22C55E}.pc-mg i.warn{background:#FCC200}.pc-mg i.bad{background:#EF4444}.pc-pan dd a{color:#104990}
+.pc-alt{margin:0 20px 18px}.pc-atw{overflow-x:auto}.pc-at{width:100%;border-collapse:collapse;font-size:13px}.pc-at th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;padding:8px 10px;border-bottom:2px solid #E5E7EB;white-space:nowrap}.pc-at td{padding:8px 10px;border-bottom:1px solid #F0F2F5;vertical-align:top}.pc-at .l{text-align:left}.pc-at .n{text-align:right;white-space:nowrap}.pc-at td.b{font-weight:800;color:#104990;font-family:ui-monospace,monospace;white-space:nowrap}.pc-at tbody tr:hover td{background:#F5F8FD}
 .pc-rb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#F3F4F6;margin-top:10px}.pc-rb i{display:block;height:100%}
 .pc-mut{margin:8px 0 0;font-size:12px;color:#6B7280}.pc-llaima{margin:0 20px 18px}
 @media (prefers-color-scheme: dark){.pc,.pc-pan,.pc-chips{border-color:#374151}.pc-chips{background:#374151}.pc-pan h4,.pc-lk a{color:#7FB2F0}}
-</style></body></html>
+</style><script>
+(() => {
+  // Alinea cada título de columna con su contenido (izquierda o derecha), en todas las tablas del panel
+  const align = (t) => { const hr = t.tHead && t.tHead.rows.length ? t.tHead.rows[t.tHead.rows.length - 1] : null; if (!hr) return; const B = t.tBodies[0]; if (!B) return;
+    const ncols = [...hr.cells].reduce((s, c) => s + (c.colSpan || 1), 0); if (t.tHead.rows.length > 1) return;
+    const row = [...B.rows].find((r) => r.cells.length === ncols && ![...r.cells].some((c) => c.colSpan > 1) && !/grp|tot/.test(r.className)); if (!row) return;
+    [...hr.cells].forEach((th, i) => { const td = row.cells[i]; if (!td) return; const a = getComputedStyle(td).textAlign; const al = /right|end/.test(a) ? 'right' : /center/.test(a) ? 'center' : 'left'; if (th.style.textAlign !== al) th.style.textAlign = al; }); };
+  let tm = null; const run = () => { tm = null; document.querySelectorAll('table').forEach(align); };
+  new MutationObserver(() => { if (!tm) tm = setTimeout(run, 120); }).observe(document.body, {childList: true, subtree: true});
+  document.addEventListener('click', () => setTimeout(run, 150), true); setTimeout(run, 800);
+})();
+</script></body></html>
