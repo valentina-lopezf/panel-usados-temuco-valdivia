@@ -223,6 +223,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <button class="pu-tab" data-tab="patente" data-grp="g-pat" hidden>Buscar patente</button>
     <button class="pu-tab" data-tab="stock" data-grp="g-stk" hidden>Stock</button>
     <button class="pu-tab" data-tab="dps" data-grp="g-stk" hidden>Unidades DPS</button>
+    <button class="pu-tab" data-tab="sinleads" data-grp="g-stk" hidden>Unidades sin leads</button>
     <button class="pu-tab" data-tab="nps" data-grp="g-nps" hidden>NPS</button>
     <button class="pu-tab" data-tab="informes" data-grp="g-inf" hidden>Informes PDF</button>
   </nav>
@@ -890,12 +891,24 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <div data-draw="pat-buscar" data-source="patentes"></div>
   </section>
 
+  <section class="pu-sec" id="sinleads" hidden>
+    <h2>Unidades sin leads en los últimos 30 días</h2>
+    <div class="pu-kpis sl-k" data-draw="sl-k" data-source="inventario"></div>
+    <div class="sl-g2">
+      <div class="pu-card sl-c"><h3>Unidades sin leads por sucursal</h3><div data-draw="sl-c1" data-source="inventario"></div><p class="pu-legend" data-draw="sl-l1" data-source="inventario"></p></div>
+      <div class="pu-card sl-c"><h3>Días en stock de las unidades sin leads</h3><div data-draw="sl-c2" data-source="inventario"></div><p class="pu-legend" data-draw="sl-l2" data-source="inventario"></p></div>
+    </div>
+    <h2 id="sl-det">Detalle por sucursal</h2>
+    <div class="pu-wrap"><table class="pu-t sl-t" data-source="inventario patentes" data-notot data-xlgroup="Sucursal"><thead><tr><th class="l">Patente</th><th class="l">Unidad</th><th class="l">Tipo</th><th>Km</th><th>Precio contado</th><th>Precio con crédito</th><th>DPS</th><th>Sin cambio de precio (días)</th><th class="l">Dónde está</th><th class="l">Estado</th></tr></thead><tbody data-draw="sl-t"></tbody></table></div>
+    <p class="pu-note">Fuente: Pulso › Gestión Americar Usados › Det. Inventario 17-12 08:55, stock de las 6 sucursales de la zona. Sin leads = la unidad no recibió ningún lead en los últimos 30 días. DPS = días en stock. Días sin cambio de precio = días desde la última modificación de precio en Pulso. Haz clic en una barra para ver esa sucursal y en una patente para abrir su ficha completa (margen, ubicación y alternativas). El panel no modifica precios: la propuesta se envía a Santiago por el canal habitual.</p>
+  </section>
+
   <section class="pu-sec" id="stock" hidden>
     <h2>Stock de la zona: vitrina, taller y por llegar</h2>
     <div class="v2-col" data-draw="stk2" data-source="inventario ventas_sucursal stock_jefe"></div>
 <h2>Stock por tipo: SUV, pasajero y camioneta</h2>
 <div class="pu-seg" data-draw="c-seg" data-source="inventario"></div>
-<div class="pu-wrap"><table class="pu-t" data-source="inventario"><thead><tr><th class="l" rowspan="2">Sucursal</th><th colspan="3">SUV</th><th colspan="3">Pasajero (auto + hatchback)</th><th colspan="3">Camioneta</th><th rowspan="2">Comercial / sin dato</th><th rowspan="2">Total stock</th></tr><tr><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th></tr></thead><tbody data-draw="t-seg"></tbody></table></div>
+<div class="pu-wrap"><table class="pu-t pu-segt" data-source="inventario"><thead><tr><th class="l" rowspan="2">Sucursal</th><th colspan="3">SUV</th><th colspan="3">Pasajero (auto + hatchback)</th><th colspan="3">Camioneta</th><th rowspan="2">Comercial / sin dato</th><th rowspan="2">Total stock</th></tr><tr><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th><th>Stock</th><th>Vitrina disponible</th><th>Leads 30 días</th></tr></thead><tbody data-draw="t-seg"></tbody></table></div>
 <p class="pu-note">Tipo según la carrocería de Pulso › Det. Inventario (17-12 08:55): SUV = SUV; Pasajero = AUTO y HATCHBACK; Camioneta = CAMIONETA; Comercial = FURGONETA. Stock = todas las unidades de la sucursal (vitrina, reservadas, taller, por llegar, traslado). Vitrina disponible = en la sucursal y sin reserva. Leads 30 días = leads que recibieron esas unidades en los últimos 30 días (Pulso).</p>
     <details class="pu-more"><summary>Ver stock por CATMAN</summary>
     <div class="pu-wrap"><table class="pu-t" data-source="inventario"><thead data-draw="st-cat-h"></thead><tbody data-draw="st-cat"></tbody></table></div></details>
@@ -2376,6 +2389,7 @@ dash.draw('pat-buscar', (el) => {
       if (r.jefe_correo) { const a = E('a', '', '✉ ' + r.jefe_correo); a.href = 'mailto:' + r.jefe_correo + '?subject=' + encodeURIComponent('Consulta unidad ' + r.patente); lk.appendChild(a); }
       if (r.jefe_tel) { const t = String(r.jefe_tel).replace(/\D/g, '').slice(-9); const a = E('a', '', '☎ +56 ' + t.replace(/^(\d)(\d{4})(\d{4})$/, '$1 $2 $3')); a.href = 'tel:+56' + t; lk.appendChild(a); }
       J.appendChild(lk); if (r.gerente_zonal || r.supervisor) J.appendChild(E('p', 'pc-mut', [r.gerente_zonal && 'Gerente zonal: ' + r.gerente_zonal, r.supervisor && 'Supervisor: ' + r.supervisor].filter(Boolean).join(' · '))); grid.appendChild(J); }
+    if (grid.children.length % 2) grid.lastElementChild.classList.add('pc-full');
     d.appendChild(grid);
     // alternativas similares del stock nacional
     const pr0 = r.precio_contado || r.precio, y0 = +r.anio || null, k0 = r.km != null ? +r.km : null;
@@ -2411,7 +2425,8 @@ dash.draw('pat-buscar', (el) => {
     if (L.length === 1) { res.replaceChildren(card(L[0])); return; }
     if (!L.length) { res.replaceChildren(E('p', 'pu-note', `No encontré ${q}: no está en el stock de Pulso de ninguna zona ni tiene ventas en Llaima de la zona desde agosto.`)); return; }
     const ul = E('div', 'v2-row'); L.forEach((r) => { const c = E('button', 'v2-chip', `${r.patente} · ${r.estado}${r.stock_sucursal ? ' · ' + r.stock_sucursal : ''}`); c.type = 'button'; c.style.borderColor = TC[r.tono]; c.addEventListener('click', () => { inp.value = r.patente; show(); }); ul.appendChild(c); }); res.replaceChildren(ul); };
-  inp.addEventListener('input', show); show();
+  inp.addEventListener('input', show); if (PU._patQ) { inp.value = PU._patQ; PU._patQ = null; } show();
+  PU._patSet = (p) => { inp.value = p; show(); };
   const SUM = {}; R.forEach((r) => { SUM[r.estado] = (SUM[r.estado] || 0) + 1; });
   wrap.appendChild(E('p', 'pu-note', 'Stock de todo el país: Pulso Det. Inventario 17-12 08:55 (ubicación, estado logístico y de venta). Historial de ventas: solo sucursales de la zona, Llaima 17-12 08:59. Abono = pagos + VPP (el crédito no es abono). El contacto del jefe aparece solo para la zona.'));
   el.replaceChildren(wrap); setTimeout(() => inp.focus(), 50);
@@ -3062,7 +3077,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 .pc[data-tono="ok"] .pc-st{background:#22C55E;color:#fff}.pc[data-tono="bad"] .pc-st{background:#EF4444;color:#fff}
 .pc-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#E5E7EB;border-bottom:1px solid #E5E7EB}
 .pc-chip{background:var(--color-panel,#fff);padding:10px 16px}.pc-chip span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7280}.pc-chip b{font-size:18px;white-space:nowrap}
-.pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;padding:16px 20px}
+.pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 20px;align-items:stretch}.pc-grid>.pc-full{grid-column:1/-1}@media (max-width:760px){.pc-grid{grid-template-columns:1fr}}
 .pc-pan{border:1px solid #E5E7EB;border-radius:12px;padding:12px 14px}.pc-pan h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#104990}
 .pc-pan dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:14px}.pc-pan dt{color:#6B7280;white-space:nowrap}.pc-pan dd{margin:0;font-weight:600}.pc-pan dd.bad{color:#B91C1C}
 .pc-b{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}.pc-b.ok{background:#DCFCE7;color:#166534}.pc-b.warn{background:#DBEAFE;color:#1E40AF}
@@ -3084,4 +3099,54 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
   new MutationObserver(() => { if (!tm) tm = setTimeout(run, 120); }).observe(document.body, {childList: true, subtree: true});
   document.addEventListener('click', () => setTimeout(run, 150), true); setTimeout(run, 800);
 })();
-</script></body></html>
+</script><script>
+(() => {
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+.pu-segt td:nth-child(2),.pu-segt td:nth-child(5),.pu-segt td:nth-child(8),.pu-segt td:nth-child(11),.pu-segt td:nth-child(12),.pu-segt thead tr:first-child th:last-child,.pu-segt thead tr:first-child th:nth-child(n+2),.pu-segt thead tr:nth-child(2) th:nth-child(3n+1){border-left:2px solid #C9D3E1!important}
+.sl-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:4px 0 8px}@media (max-width:900px){.sl-g2{grid-template-columns:1fr}}
+.sl-c h3{margin:0 0 8px;font-size:15px}.sl-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}@media (max-width:900px){.sl-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sl-kc{background:var(--pu-card,#fff);border:1px solid var(--pu-line,#E3E7EE);border-radius:14px;padding:14px 16px;border-left:5px solid #104990}.sl-kc.bad{border-left-color:#C62828}.sl-kc.warn{border-left-color:#FCC200}
+.sl-kc span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6B7280}.sl-kc b{display:block;font-size:26px;margin:2px 0}.sl-kc small{font-size:12px;color:#6B7280}
+.sl-t th{white-space:normal!important;min-width:0!important}.sl-t td{white-space:nowrap}.sl-t td:nth-child(2){white-space:normal;min-width:190px}.sl-t td:nth-child(9){white-space:normal;min-width:170px}.sl-t td.pat{font-weight:800;color:#104990;font-family:ui-monospace,monospace;cursor:pointer;white-space:nowrap}.sl-t td.pat:hover{text-decoration:underline}
+.sl-t tr.v3-grp td{background:#FFF7D6;font-weight:800}.sl-t tr.sub td{background:#EEF3FA;font-weight:700}.sl-pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.sl-pill.ok{background:#DCFCE7;color:#166534}.sl-pill.warn{background:#FEF3C7;color:#92400E}.sl-pill.bad{background:#FEE2E2;color:#991B1B}.sl-pill.mut{background:#F3F4F6;color:#374151}
+.pu-legend span{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px}.pu-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}` }));
+  PU.verPatente = (p) => { PU._patQ = p; document.querySelectorAll('.pu-tab[data-tab="patente"]').forEach((b) => b.click()); setTimeout(() => { if (PU._patQ && PU._patSet) { PU._patSet(PU._patQ); PU._patQ = null; } window.scrollTo({ top: 0, behavior: 'smooth' }); }, 200); };
+  const SL = () => (PU.rows('inventario') || []).filter((r) => PU.SUCS.includes(r.sucursal) && !r.leads_30 && r.status_venta !== 'Vendido');
+  const f = () => PU.suc();
+  const LUG = (r) => r.status_logistico === 'En sucursal' ? (r.status_venta === 'Disponible' ? 'vit' : 'res') : 'fue';
+  const LG = [['vit', 'En vitrina, disponible', '#C62828'], ['res', 'En sucursal, reservada', '#FCC200'], ['fue', 'Fuera de vitrina (tránsito, taller, acopio)', '#9CA3AF']];
+  const DB = [['0–30 días', '#93C5FD', (d) => d <= 30], ['31–90 días', '#3B82F6', (d) => d > 30 && d <= 90], ['91–180 días', '#F59E0B', (d) => d > 90 && d <= 180], ['Más de 180 días', '#B91C1C', (d) => d > 180]];
+  const MM = (v) => v ? '$' + (v / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' MM' : '—';
+  const goSuc = (s) => () => { dash.setParams({ suc: s }); setTimeout(() => { const h = document.getElementById('sl-det'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150); };
+  const legend = (el, L) => { el.replaceChildren(); L.forEach(([, t, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, t); el.appendChild(s); }); };
+  dash.draw('sl-k', (el) => { const all = (PU.rows('inventario') || []).filter((r) => PU.SUCS.includes(r.sucursal) && (!f() || r.sucursal === f())); if (!all.length) { el.textContent = 'Cargando…'; return; }
+    const L = SL().filter((r) => !f() || r.sucursal === f()); const vit = L.filter((r) => LUG(r) === 'vit'); const sp = L.filter((r) => (r.dias_sin_mod_precio || 0) >= 30);
+    const k = (t, v, sub, cls) => { const c = document.createElement('div'); c.className = 'sl-kc ' + (cls || ''); const a = document.createElement('span'); a.textContent = t; const b = document.createElement('b'); b.textContent = v; const s = document.createElement('small'); s.textContent = sub; c.append(a, b, s); return c; };
+    el.replaceChildren(k('Unidades sin leads', L.length, `${Math.round(100 * L.length / all.length)} % del stock de ${f() || 'la zona'} (${all.length} unidades)`, L.length / all.length >= .25 ? 'bad' : 'warn'),
+      k('En vitrina y disponibles', vit.length, 'se pueden ofrecer hoy y nadie las consulta', vit.length ? 'bad' : ''),
+      k('Valor en stock sin leads', MM(L.reduce((a, r) => a + (r.precio_cc || 0), 0)) + ' ', `a precio con crédito · DPS promedio ${L.length ? Math.round(L.reduce((a, r) => a + (r.dps || 0), 0) / L.length) : 0} días`),
+      k('Sin cambio de precio hace 30+ días', sp.length, 'candidatas a revisar precio con Santiago', sp.length ? 'warn' : '')); });
+  dash.draw('sl-c1', (el) => { const L = SL(); if (!PU.rows('inventario')) return; const all = PU.rows('inventario').filter((r) => PU.SUCS.includes(r.sucursal));
+    PU.hbars(el, PU.SUCS.filter((s) => !f() || s === f()).map((s) => { const x = L.filter((r) => r.sucursal === s), n = all.filter((r) => r.sucursal === s).length;
+      return { label: s, text: `${x.length} de ${n} (${n ? Math.round(100 * x.length / n) : 0} %)`, segs: LG.map(([k, t, c]) => { const y = x.filter((r) => LUG(r) === k).sort((a, b) => b.dps - a.dps); return { v: y.length, color: c, name: t, detail: y.slice(0, 8).map((r) => `• ${r.patente} ${r.unidad} · ${r.dps} días`).join('\n') + (y.length > 8 ? `\n… y ${y.length - 8} más` : ''), go: goSuc(s) }; }) }; }), { labW: 110, rowH: 30, aria: 'Unidades sin leads por sucursal' }); });
+  dash.draw('sl-l1', (el) => legend(el, LG));
+  dash.draw('sl-c2', (el) => { const L = SL(); if (!PU.rows('inventario')) return;
+    PU.hbars(el, PU.SUCS.filter((s) => !f() || s === f()).map((s) => { const x = L.filter((r) => r.sucursal === s);
+      return { label: s, text: `${x.length} unidades`, segs: DB.map(([t, c, fn]) => { const y = x.filter((r) => fn(r.dps || 0)).sort((a, b) => b.dps - a.dps); return { v: y.length, color: c, name: t, detail: y.slice(0, 8).map((r) => `• ${r.patente} ${r.unidad} · ${MM(r.precio_cc)}`).join('\n') + (y.length > 8 ? `\n… y ${y.length - 8} más` : ''), go: goSuc(s) }; }) }; }), { labW: 110, rowH: 30, aria: 'Días en stock de las unidades sin leads' }); });
+  dash.draw('sl-l2', (el) => legend(el, DB.map(([t, c]) => [0, t, c])));
+  dash.draw('sl-t', (tb) => { if (!PU.status(tb, 'inventario', 10)) return; tb.replaceChildren(); const L = SL(); let T = 0, TP = 0, TC = 0, TD = 0; const PX = {}; (PU.rows('patentes') || []).forEach((p) => { PX[p.patente] = p.precio_contado || p.precio; }); const okp = (v) => v && v > 1000 ? v : null; const pc = (r) => okp(PX[r.patente]) ? Math.round(PX[r.patente]) : null; const e2 = (tr, n) => { for (let i = 0; i < n; i++) PU.td(tr, '', 'l'); };
+    const td = (tr, v, c) => PU.td(tr, v == null || v === '' ? '—' : String(v), c);
+    PU.SUCS.filter((s) => !f() || s === f()).forEach((s) => { const x = L.filter((r) => r.sucursal === s).sort((a, b) => (LUG(a) === 'vit' ? 0 : 1) - (LUG(b) === 'vit' ? 0 : 1) || b.dps - a.dps); if (!x.length) return;
+      const g = tb.insertRow(); g.className = 'v3-grp'; const gc = g.insertCell(); gc.colSpan = 10; gc.className = 'l'; gc.textContent = `${s} · ${x.length} unidades sin leads · ${x.filter((r) => LUG(r) === 'vit').length} en vitrina`;
+      x.forEach((r) => { const tr = tb.insertRow(); const p = td(tr, r.patente, 'l pat'); p.title = 'Ver ficha completa'; p.addEventListener('click', () => PU.verPatente && PU.verPatente(r.patente));
+        td(tr, r.unidad, 'l'); td(tr, r.segmento || r.carroceria, 'l'); td(tr, r.km != null ? PU.num(r.km) : ''); const p0 = pc(r); const pq = td(tr, p0 ? PU.money(p0) : 'Sin precio', p0 ? '' : 'pu-bad'); pq.dataset.xl = p0 || ''; const pr = td(tr, okp(r.precio_cc) ? PU.money(r.precio_cc) : '—'); pr.dataset.xl = r.precio_cc || '';
+        td(tr, r.dps, r.dps > 180 ? 'pu-bad' : r.dps > 90 ? 'pu-warn' : ''); td(tr, r.dias_sin_mod_precio, (r.dias_sin_mod_precio || 0) >= 30 ? 'pu-warn' : '');
+        td(tr, `${(r.ubicacion || '').replace(/^Usados (Temuco|Valdivia) /, '').replace(/^Taller Temuco /, 'Taller ')} · ${(r.status_logistico || '').toLowerCase()}`, 'l');
+        const e = tr.insertCell(); e.className = 'l'; const pl = document.createElement('span'); const k = LUG(r); pl.className = 'sl-pill ' + (k === 'vit' ? 'bad' : k === 'res' ? 'warn' : 'mut'); pl.textContent = r.status_venta || '—'; e.appendChild(pl); e.dataset.xl = r.status_venta || ''; });
+      const sq = x.reduce((a, r) => a + (pc(r) || 0), 0), sp = x.reduce((a, r) => a + (r.precio_cc || 0), 0), sd = x.reduce((a, r) => a + (r.dps || 0), 0); T += x.length; TP += sp; TC += sq; TD += sd;
+      const st = tb.insertRow(); st.className = 'sub'; td(st, `Subtotal ${s}`, 'l'); td(st, `${x.length} unidades`, 'l'); e2(st, 2); td(st, PU.money(sq)); td(st, PU.money(sp)); td(st, `${Math.round(sd / x.length)} prom.`); e2(st, 3); });
+    if (!T) { PU.fail(tb, 10, 'No hay unidades sin leads.'); return; }
+    const tt = tb.insertRow(); tt.className = 'tot'; td(tt, f() ? `Total ${f()}` : 'Total zona', 'l'); td(tt, `${T} unidades`, 'l'); e2(tt, 2); td(tt, PU.money(TC)); td(tt, PU.money(TP)); td(tt, `${Math.round(TD / T)} prom.`); e2(tt, 3); });
+})();
+</script>
+</body></html>
