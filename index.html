@@ -41,6 +41,7 @@ window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',s
 .rs-semt tr.rs-meta th{font-size:11.5px;color:#6B7280;font-weight:600;text-transform:none;background:#F8FAFC}
 .rs-semt th{white-space:nowrap}
 </style>
+<style id="dot-xl-css">.dot-xl{margin-left:10px;border:1px solid #C9D3E1;background:#fff;color:#104990;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer}.dot-xl:hover{background:#EEF3FA}</style>
 </head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 21-12-2026, 13:38</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
@@ -368,7 +369,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <h2 id="dot-top">Dotación del equipo zonal</h2>
         <div class="pu-kpis" data-draw="dot-k" data-source="dotacion"></div>
     <div class="dot-foto" id="dot-foto">
-      <div class="dot-fh"><div><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b></div><span data-draw="dot-fecha" data-source="dotacion"></span></div>
+      <div class="dot-fh"><div><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b></div><span><span data-draw="dot-fecha" data-source="dotacion"></span> <button type="button" class="dot-xl" onclick="(function(){var d=document.querySelector('.dot-det');if(d){d.open=true;var b=[...d.querySelectorAll('button')].find(function(x){return /Excel/.test(x.textContent)});if(b)b.click();}})()">⬇ Descargar Excel</button></span></div>
       <div class="dot-g" data-draw="dot-g" data-source="dotacion"></div>
       <div class="dot-tot" data-draw="dot-tot" data-source="dotacion"></div>
     </div>
