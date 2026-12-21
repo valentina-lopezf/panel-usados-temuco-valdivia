@@ -29,11 +29,11 @@ window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',s
 <style id="dot-css2">
 .dot-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 @media (max-width:1000px){.dot-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.dot-g{grid-template-columns:1fr}}
-.dot-c{border:1px solid #E3E7EE;border-radius:12px;padding:12px 14px;background:#FBFCFE}
+.dot-c{border:1px solid #E3E7EE;border-radius:12px;padding:12px 16px;background:#FBFCFE}.dot-s+.dot-s{margin-top:10px}
 .dot-ch{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #104990;padding-bottom:6px;margin-bottom:8px}.dot-ch b{color:#104990;font-size:16px}.dot-ch span{background:#104990;color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .dot-lb{display:block;color:#6B7280;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .dot-j{margin-bottom:8px}.dot-j b{font-size:14px}
-.dot-s{margin-top:6px}.dot-s ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13.5px}.dot-s li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot-s li::before{content:"•";color:#60A5FA;margin-right:6px}
+.dot-s{margin-top:6px}.dot-s ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px}.dot-s li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot-s li::before{content:"•";color:#60A5FA;margin-right:6px}
 .dot-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 8px;background:#EEF3FA;border-radius:12px;padding:10px 14px}.dot-tot div{text-align:center}.dot-tot b{display:block;font-size:22px;color:#104990}.dot-tot span{font-size:12.5px;color:#374151;white-space:nowrap}
 </style>
 </head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 21-12-2026, 13:04</p><meta name="dash-one-writer">
@@ -363,7 +363,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <h2 id="dot-top">Dotación del equipo zonal</h2>
         <div class="pu-kpis" data-draw="dot-k" data-source="dotacion"></div>
     <div class="dot-foto" id="dot-foto">
-      <div class="dot-fh"><div><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b><small>Supervisora Retail zonal: Valentina López Freire</small></div><span data-draw="dot-fecha" data-source="dotacion"></span></div>
+      <div class="dot-fh"><div><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b></div><span data-draw="dot-fecha" data-source="dotacion"></span></div>
       <div class="dot-g" data-draw="dot-g" data-source="dotacion"></div>
       <div class="dot-tot" data-draw="dot-tot" data-source="dotacion"></div>
     </div>
