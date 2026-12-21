@@ -19,6 +19,13 @@ window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',s
 @media (max-width:680px){#resumen .rs-pri{grid-template-columns:1fr !important}}
 .rs-pri .v2-det ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.35}
 </style>
+<style id="dot-css">
+.dot-foto{background:#fff;border:1px solid #E3E7EE;border-radius:14px;padding:14px 16px 6px;margin-top:6px}
+.dot-fh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;color:#104990;font-size:16px}.dot-fh span{color:#6B7280;font-size:12.5px;white-space:nowrap}
+.dot-t td{vertical-align:middle}.dot-t .dot-n{display:inline-block;white-space:nowrap;background:#EEF3FA;border-radius:99px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12.5px}
+.dot-foto .pu-wrap{box-shadow:none}
+.dot-det summary{cursor:pointer;font-weight:600;color:#104990;padding:8px 0}
+</style>
 </head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 21-12-2026, 12:51</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
@@ -346,11 +353,14 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <h2 id="dot-top">Dotación del equipo zonal</h2>
     <p class="sa-sub">Equipo vigente de la Zona Temuco/Valdivia por sucursal y cargo, sin los desvinculados (Osvaldo Cornejo y Lissett Peña).</p>
     <div class="pu-kpis" data-draw="dot-k" data-source="dotacion"></div>
-    <div class="pu-card sl-c"><h3>Dotación por sucursal</h3><div data-draw="dot-c" data-source="dotacion"></div><p class="pu-legend" data-draw="dot-l" data-source="dotacion"></p></div>
-    <h3 style="margin:16px 0 6px">Resumen por sucursal</h3>
-    <div class="pu-wrap"><table class="pu-t" data-source="dotacion" data-notot><thead><tr><th class="l">Sucursal</th><th class="l">Jefe de sucursal</th><th>Jefatura</th><th>Asesores comerciales</th><th>Asistentes</th><th>Total sucursal</th></tr></thead><tbody data-draw="dot-t"></tbody></table></div>
-    <h3 style="margin:16px 0 6px" id="dot-det">Nómina por sucursal y cargo</h3>
+    <div class="dot-foto" id="dot-foto">
+      <div class="dot-fh"><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b><span data-draw="dot-fecha" data-source="dotacion"></span></div>
+      <div class="pu-wrap"><table class="pu-t dot-t" data-source="dotacion" data-notot><thead><tr><th class="l">Sucursal</th><th class="l">Jefe de sucursal</th><th class="l">Asesores comerciales</th><th>N°</th><th class="l">Asistentes</th><th>N°</th><th>Total</th></tr></thead><tbody data-draw="dot-t"></tbody></table></div>
+    </div>
+    <div class="pu-card sl-c" style="margin-top:14px"><h3>Dotación por sucursal</h3><div data-draw="dot-c" data-source="dotacion"></div><p class="pu-legend" data-draw="dot-l" data-source="dotacion"></p></div>
+    <details class="dot-det" style="margin-top:14px"><summary id="dot-det">Nómina detallada por sucursal y cargo (para descargar en Excel)</summary>
     <div class="pu-wrap"><table class="pu-t" data-source="dotacion" data-notot data-xlgroup="Sucursal"><thead><tr><th class="l">Nombre</th><th class="l">Cargo</th></tr></thead><tbody data-draw="dot-t2"></tbody></table></div>
+    </details>
     <p class="pu-note">Asesores comerciales: Informe Diario de diciembre, sin Osvaldo Cornejo (Tolosa) ni Lissett Peña (Caupolicán). Asistentes: nómina enviada por la supervisora el 21-12. Jordan Araneda es jefe de Alemania y de Las Banderas: aparece en ambas sucursales pero se cuenta una sola vez en el total de la zona.</p>
     <h2 style="margin-top:26px">Desempeño del equipo comercial</h2>
     <div class="pu-kpis">
@@ -3546,13 +3556,17 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
   dash.draw('dot-c', (el) => { if (!PU.rows('dotacion')) return; PU.hbars(el, sucs().map((s) => ({ label: s, text: `${cnt(s, 'Jefe') + cnt(s, 'Asesor') + cnt(s, 'Asistente')} personas`,
     segs: [['Jefe', 0], ['Asesor', 1], ['Asistente', 2]].map(([t, i]) => ({ v: cnt(s, t), color: C[i][1], name: C[i][0], detail: R().filter((r) => r.sucursal === s && r.tipo === t).map((r) => '• ' + r.nombre).join('\n'), go: go(s) })) })), { labW: 110, rowH: 30, aria: 'Dotación por sucursal' }); });
   dash.draw('dot-l', (el) => { el.replaceChildren(); C.forEach(([t, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, t); el.appendChild(s); }); });
+  dash.draw('dot-fecha', (el) => { el.textContent = 'Actualizado al 21-12-2026 · sin Osvaldo Cornejo ni Lissett Peña'; });
   dash.draw('dot-t', (tb) => { tb.replaceChildren(); if (!PU.rows('dotacion')) return;
+    const names = (td, L) => { L.forEach((r, i) => { const s = document.createElement('span'); s.className = 'dot-n'; s.textContent = r.nombre + (/externo/.test(r.cargo) ? ' (ext.)' : ''); td.appendChild(s); }); td.dataset.xl = L.map((r) => r.nombre).join(', '); };
     sucs().forEach((s) => { const tr = tb.insertRow(); tr.style.cursor = 'pointer'; tr.addEventListener('click', go(s)); const j = R().find((r) => r.sucursal === s && r.tipo === 'Jefe');
-      PU.td(tr, s, 'l'); PU.td(tr, j ? j.nombre : '—', 'l'); PU.td(tr, String(cnt(s, 'Jefe'))); PU.td(tr, String(cnt(s, 'Asesor'))); PU.td(tr, String(cnt(s, 'Asistente'))); PU.td(tr, String(cnt(s, 'Jefe') + cnt(s, 'Asesor') + cnt(s, 'Asistente')), 'pu-b'); });
+      PU.td(tr, s, 'l pu-b'); PU.td(tr, j ? j.nombre : '—', 'l'); const c1 = tr.insertCell(); c1.className = 'l'; names(c1, R().filter((r) => r.sucursal === s && r.tipo === 'Asesor'));
+      PU.td(tr, String(cnt(s, 'Asesor'))); const c2 = tr.insertCell(); c2.className = 'l'; names(c2, R().filter((r) => r.sucursal === s && r.tipo === 'Asistente'));
+      PU.td(tr, String(cnt(s, 'Asistente'))); PU.td(tr, String(cnt(s, 'Jefe') + cnt(s, 'Asesor') + cnt(s, 'Asistente')), 'pu-b'); });
     const t = tot();
-    if (!PU.suc()) { const st = tb.insertRow(); st.className = 'sub'; PU.td(st, 'Total sucursales', 'l'); PU.td(st, `${t.jef} personas (${t.jefaturas} jefaturas)`, 'l'); PU.td(st, String(t.jef)); PU.td(st, String(t.a)); PU.td(st, String(t.b)); PU.td(st, String(t.jef + t.a + t.b));
-      R().filter((r) => r.tipo === 'Zonal').forEach((z, i) => { const tr = tb.insertRow(); PU.td(tr, i ? '' : 'Equipo zonal', 'l'); PU.td(tr, `${z.nombre} · ${z.cargo}`, 'l'); PU.td(tr, ''); PU.td(tr, ''); PU.td(tr, ''); PU.td(tr, '1'); }); }
-    const tt = tb.insertRow(); tt.className = 'tot'; PU.td(tt, PU.suc() ? `Total ${PU.suc()}` : 'Total dotación zona', 'l'); PU.td(tt, '', 'l'); PU.td(tt, String(t.jef)); PU.td(tt, String(t.a)); PU.td(tt, String(t.b)); PU.td(tt, String(t.total)); });
+    if (!PU.suc()) { const st = tb.insertRow(); st.className = 'sub'; PU.td(st, 'Total sucursales', 'l'); PU.td(st, `${t.jef} jefes (${t.jefaturas} jefaturas)`, 'l'); PU.td(st, '', 'l'); PU.td(st, String(t.a)); PU.td(st, '', 'l'); PU.td(st, String(t.b)); PU.td(st, String(t.jef + t.a + t.b));
+      const z = tb.insertRow(); PU.td(z, 'Equipo zonal', 'l pu-b'); const zc = z.insertCell(); zc.className = 'l'; zc.colSpan = 5; R().filter((r) => r.tipo === 'Zonal').forEach((r) => { const s = document.createElement('span'); s.className = 'dot-n'; s.textContent = `${r.nombre} · ${r.cargo}`; zc.appendChild(s); }); PU.td(z, String(t.z), 'pu-b'); }
+    const tt = tb.insertRow(); tt.className = 'tot'; PU.td(tt, PU.suc() ? `Total ${PU.suc()}` : 'Total dotación zona', 'l'); PU.td(tt, `${t.jef}`, 'l'); PU.td(tt, '', 'l'); PU.td(tt, String(t.a)); PU.td(tt, '', 'l'); PU.td(tt, String(t.b)); PU.td(tt, String(t.total)); });
   dash.draw('dot-t2', (tb) => { tb.replaceChildren(); if (!PU.rows('dotacion')) return;
     const grp = (s, L, sub) => { const g = tb.insertRow(); g.className = 'v3-grp'; const c = g.insertCell(); c.colSpan = 2; c.className = 'l'; c.textContent = s;
       L.forEach((r) => { const tr = tb.insertRow(); PU.td(tr, r.nombre, 'l'); PU.td(tr, r.cargo, 'l'); });
