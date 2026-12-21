@@ -26,6 +26,16 @@ window.claude={use:async()=>null};document.addEventListener('DOMContentLoaded',s
 .dot-foto .pu-wrap{box-shadow:none}
 .dot-det summary{cursor:pointer;font-weight:600;color:#104990;padding:8px 0}
 </style>
+<style id="dot-css2">
+.dot-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+@media (max-width:1000px){.dot-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.dot-g{grid-template-columns:1fr}}
+.dot-c{border:1px solid #E3E7EE;border-radius:12px;padding:12px 14px;background:#FBFCFE}
+.dot-ch{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #104990;padding-bottom:6px;margin-bottom:8px}.dot-ch b{color:#104990;font-size:16px}.dot-ch span{background:#104990;color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.dot-lb{display:block;color:#6B7280;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.dot-j{margin-bottom:8px}.dot-j b{font-size:14px}
+.dot-s{margin-top:6px}.dot-s ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13.5px}.dot-s li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot-s li::before{content:"•";color:#60A5FA;margin-right:6px}
+.dot-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 8px;background:#EEF3FA;border-radius:12px;padding:10px 14px}.dot-tot div{text-align:center}.dot-tot b{display:block;font-size:22px;color:#104990}.dot-tot span{font-size:12.5px;color:#374151;white-space:nowrap}
+</style>
 </head><body><p style="font-size:12px;color:#6B7280;margin:0 0 8px">Versión publicada el 21-12-2026, 13:04</p><meta name="dash-one-writer">
 <style>
 /* Layout: banda de marca + pestañas tipo píldora + tarjetas en grilla. Colores Salazar Israel: azul #104990, amarillo #FCC200 */
@@ -354,13 +364,14 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
         <div class="pu-kpis" data-draw="dot-k" data-source="dotacion"></div>
     <div class="dot-foto" id="dot-foto">
       <div class="dot-fh"><div><b>Dotación Zona Temuco/Valdivia · diciembre 2026</b><small>Supervisora Retail zonal: Valentina López Freire</small></div><span data-draw="dot-fecha" data-source="dotacion"></span></div>
-      <div class="pu-wrap"><table class="pu-t dot-t" data-source="dotacion" data-notot><thead><tr><th class="l">Sucursal</th><th class="l">Jefe de sucursal</th><th>Jefatura</th><th>Asesores comerciales</th><th>Asistentes</th><th>Total dotación</th></tr></thead><tbody data-draw="dot-t"></tbody></table></div>
+      <div class="dot-g" data-draw="dot-g" data-source="dotacion"></div>
+      <div class="dot-tot" data-draw="dot-tot" data-source="dotacion"></div>
     </div>
     <div class="pu-card sl-c" style="margin-top:14px"><h3>Dotación por sucursal</h3><div data-draw="dot-c" data-source="dotacion"></div><p class="pu-legend" data-draw="dot-l" data-source="dotacion"></p></div>
     <details class="dot-det" style="margin-top:14px"><summary id="dot-det">Nómina detallada por sucursal y cargo (para descargar en Excel)</summary>
     <div class="pu-wrap"><table class="pu-t" data-source="dotacion" data-notot data-xlgroup="Sucursal"><thead><tr><th class="l">Nombre</th><th class="l">Cargo</th></tr></thead><tbody data-draw="dot-t2"></tbody></table></div>
     </details>
-    <p class="pu-note">Asesores comerciales: Informe Diario de diciembre, sin los desvinculados Osvaldo Cornejo (Tolosa) y Lissett Peña (Caupolicán). Asistentes: nómina de la supervisora al 21-12. Jordan Araneda es jefe de Alemania y de Las Banderas: figura en ambas, pero se cuenta una vez en el total. Pase el mouse sobre una cifra para ver los nombres.</p>
+    <p class="pu-note">Asesores comerciales: Informe Diario de diciembre, sin los desvinculados Osvaldo Cornejo (Tolosa) y Lissett Peña (Caupolicán). Asistentes: nómina de la supervisora al 21-12. Jordan Araneda es jefe de Alemania y de Las Banderas: figura en ambas, pero se cuenta una vez en el total.</p>
     <h2 style="margin-top:26px">Desempeño del equipo comercial</h2>
     <div class="pu-kpis">
       <div class="pu-kpi" id="k-eq-a"><span>Asesores comerciales</span><b data-draw="k-eq-a" data-source="equipo">—</b><i>con meta individual en diciembre</i></div>
@@ -3555,7 +3566,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
   dash.draw('dot-c', (el) => { if (!PU.rows('dotacion')) return; PU.hbars(el, sucs().map((s) => ({ label: s, text: `${cnt(s, 'Jefe') + cnt(s, 'Asesor') + cnt(s, 'Asistente')} personas`,
     segs: [['Jefe', 0], ['Asesor', 1], ['Asistente', 2]].map(([t, i]) => ({ v: cnt(s, t), color: C[i][1], name: C[i][0], detail: R().filter((r) => r.sucursal === s && r.tipo === t).map((r) => '• ' + r.nombre).join('\n'), go: go(s) })) })), { labW: 110, rowH: 30, aria: 'Dotación por sucursal' }); });
   dash.draw('dot-l', (el) => { el.replaceChildren(); C.forEach(([t, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, t); el.appendChild(s); }); });
-  dash.draw('dot-fecha', (el) => { el.textContent = 'Al 21-12-2026 · * incluye 1 asistente externo'; });
+  dash.draw('dot-fecha', (el) => { el.textContent = 'Al 21-12-2026'; });
   dash.draw('dot-t', (tb) => { tb.replaceChildren(); if (!PU.rows('dotacion')) return;
     sucs().forEach((s) => { const tr = tb.insertRow(); tr.style.cursor = 'pointer'; tr.addEventListener('click', go(s)); const j = R().find((r) => r.sucursal === s && r.tipo === 'Jefe');
       const A = R().filter((r) => r.sucursal === s && r.tipo === 'Asesor'), B = R().filter((r) => r.sucursal === s && r.tipo === 'Asistente');
@@ -3564,6 +3575,16 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
       PU.td(tr, String(1 + A.length + B.length), 'pu-b'); });
     const t = tot(); const tt = tb.insertRow(); tt.className = 'tot'; PU.td(tt, PU.suc() ? `Total ${PU.suc()}` : 'Total zona', 'l');
     PU.td(tt, PU.suc() ? '' : `${t.jef} jefes (Jordan Araneda lleva 2 sucursales)`, 'l'); PU.td(tt, String(t.jef)); PU.td(tt, String(t.a)); PU.td(tt, String(t.b)); PU.td(tt, String(t.jef + t.a + t.b)); });
+  dash.draw('dot-g', (el) => { el.replaceChildren(); if (!PU.rows('dotacion')) return;
+    const mk = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+    sucs().forEach((s) => { const j = R().find((r) => r.sucursal === s && r.tipo === 'Jefe'); const A = R().filter((r) => r.sucursal === s && r.tipo === 'Asesor'), B = R().filter((r) => r.sucursal === s && r.tipo === 'Asistente');
+      const c = mk('div', 'dot-c'); const hd = mk('div', 'dot-ch'); hd.append(mk('b', '', s), mk('span', '', `${1 + A.length + B.length} personas`)); c.appendChild(hd);
+      const jf = mk('div', 'dot-j'); jf.append(mk('span', 'dot-lb', 'Jefe de sucursal'), mk('b', '', j ? j.nombre : '—')); c.appendChild(jf);
+      const sec = (lab, L) => { const w = mk('div', 'dot-s'); w.appendChild(mk('span', 'dot-lb', `${lab} (${L.length})`)); const ul = mk('ul'); L.forEach((r) => ul.appendChild(mk('li', '', r.nombre + (/externo/.test(r.cargo) ? ' (externo)' : '')))); w.appendChild(ul); return w; };
+      c.append(sec('Asesores comerciales', A), sec('Asistentes', B)); el.appendChild(c); }); });
+  dash.draw('dot-tot', (el) => { el.replaceChildren(); if (!PU.rows('dotacion')) return; const t = tot();
+    const b = (v, l) => { const d = document.createElement('div'); const x = document.createElement('b'); x.textContent = v; const y = document.createElement('span'); y.textContent = l; d.append(x, y); el.appendChild(d); };
+    b(t.jef, 'jefes de sucursal'); b(t.a, 'asesores comerciales'); b(t.b, 'asistentes'); b(t.jef + t.a + t.b, PU.suc() ? `personas en ${PU.suc()}` : 'personas en la zona'); });
   dash.draw('dot-t2', (tb) => { tb.replaceChildren(); if (!PU.rows('dotacion')) return;
     const grp = (s, L, sub) => { const g = tb.insertRow(); g.className = 'v3-grp'; const c = g.insertCell(); c.colSpan = 2; c.className = 'l'; c.textContent = s;
       L.forEach((r) => { const tr = tb.insertRow(); PU.td(tr, r.nombre, 'l'); PU.td(tr, r.cargo, 'l'); });
