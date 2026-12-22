@@ -1031,8 +1031,12 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   <section class="pu-sec" id="cruce" hidden>
 <h2>Ventas de diciembre: Informe Diario vs Pulso vs venta real</h2>
 <div class="pu-crp" data-draw="c-crp" data-source="cruce_pulso"></div>
+<h3 style="margin:18px 0 6px">Cuadratura diaria: Informe Diario vs Pulso</h3>
+<div class="pu-wrap"><table class="pu-t rs-cq" data-source="cuadre_ventas"><thead><tr><th class="l">Sucursal</th><th>Pulso</th><th>Informe Diario</th><th>Diferencia</th></tr></thead><tbody data-draw="cq-t"></tbody></table></div>
+<div data-draw="cq-pq" data-source="cuadra_texto"></div>
+<h3 style="margin:18px 0 6px">Detalle por asesor comercial</h3>
 <div class="pu-wrap"><table class="pu-t" data-source="cruce_pulso"><thead><tr><th class="l">Sucursal / asesor comercial</th><th>Informe Diario</th><th>Pulso</th><th>Venta real</th><th class="l">Patentes (venta real)</th><th class="l">Por qué hay diferencia</th></tr></thead><tbody data-draw="t-crp"></tbody></table></div>
-<p class="pu-note">Informe Diario = columna VENTA TTL de la hoja de cada sucursal (leído el 22-12 08:59). Pulso = Cierre Digital › Ejecutivo, venta retail (ventas actualizadas el 22-12 05:13; filtro de gerencia). Venta real = facturas de diciembre en Quiter (20-12) − notas de crédito de diciembre + ventas abiertas en Llaima (Centralización de pagos, Validación o Facturación, 22-12 08:58). Una nota de crédito resta en el mes en que se emite, aunque la venta sea de un mes anterior (igual que en Pulso). (F) facturada, (A) abierta, (NC) nota de crédito, (R) refactura, (NCR) nota de crédito con refactura.</p>
+<p class="pu-note">Informe Diario = columna VENTA TTL de la hoja de cada sucursal (leído el 22-12 08:59). Pulso = Cierre Digital › Ejecutivo, venta retail (ventas actualizadas el 22-12 05:13; filtro de gerencia). Venta real = facturas de diciembre en Quiter (base 22-12) − notas de crédito de diciembre + ventas abiertas en Llaima (Centralización de pagos, Validación o Facturación, 22-12 08:58). Una nota de crédito resta en el mes en que se emite, aunque la venta sea de un mes anterior (igual que en Pulso). (F) facturada, (A) abierta, (NC) nota de crédito, (R) refactura, (NCR) nota de crédito con refactura.</p>
 </section>
 
   <section class="pu-sec" id="informes" hidden>
@@ -3675,6 +3679,25 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
       grp(s, L, `${L.length} personas: ${cnt(s, 'Jefe')} jefe · ${cnt(s, 'Asesor')} asesores · ${cnt(s, 'Asistente')} asistente${cnt(s, 'Asistente') === 1 ? '' : 's'}`); });
     if (!PU.suc()) { const Z = R().filter((r) => r.tipo === 'Zonal'); grp('Equipo zonal', Z, `${Z.length} personas`); }
     const t = tot(); const tt = tb.insertRow(); tt.className = 'tot'; PU.td(tt, PU.suc() ? `Total ${PU.suc()}` : 'Total dotación zona', 'l'); PU.td(tt, `${t.total} personas: ${t.jef} jefes · ${t.a} asesores · ${t.b} asistentes${t.z ? ` · ${t.z} zonal` : ''}`, 'l'); });
+})();
+</script>
+<script>
+(() => {
+  const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const SO = ['Tolosa', 'Alemania', 'Las Banderas', 'Caupolicán', 'Picarte', 'Las Ánimas'];
+  const sg = (n) => n === 0 ? 'cuadra' : (n > 0 ? '+' : '−') + Math.abs(n);
+  dash.draw('cq-t', (tb) => { tb.replaceChildren(); if (!PU.rows('cuadre_ventas')) return; const f0 = PU.suc(); const R = PU.rows('cuadre_ventas');
+    const row = (r, cls) => { const tr = tb.insertRow(); if (cls) tr.className = cls; PU.td(tr, r.sucursal, 'l pu-b'); PU.td(tr, String(r.pulso), 'pu-b'); PU.td(tr, String(r.informe), 'pu-b'); const d = PU.td(tr, sg(r.informe - r.pulso)); d.style.fontWeight = '700'; d.style.color = r.informe === r.pulso ? '#15803D' : '#B45309'; };
+    SO.filter((x) => !f0 || x === f0).forEach((x) => { const r = R.find((y) => y.sucursal === x); if (r) row(r); });
+    if (!f0) { const T = R.find((y) => y.sucursal === 'Total zona'); if (T) row(T, 'tot'); } });
+  dash.draw('cq-pq', (el) => { el.replaceChildren(); if (!PU.rows('cuadra_texto')) return; const f0 = PU.suc();
+    const CT = PU.rows('cuadra_texto').filter((r) => !f0 || r.sucursal === f0).sort((x, y) => x.orden - y.orden);
+    const card = E('div', 'rs-pq'); card.appendChild(E('h3', 'rs-pqh', 'Por qué hay diferencia, sucursal por sucursal')); const ul = E('ul', 'rs-pqu');
+    const rich = (n, txt) => { txt.split(/(\*\*[^*]+\*\*)/).forEach((p) => { if (/^\*\*/.test(p)) n.appendChild(E('b', '', p.slice(2, -2))); else if (p) n.append(p); }); };
+    CT.forEach((r) => { const li = E('li'); const hd = E('b', '', r.sucursal + (r.dif ? ` (${r.dif > 0 ? '+' : '−'}${Math.abs(r.dif)})` : '') + ':');
+      if (r.items.length === 1) { li.append(hd, ' '); rich(li, r.items[0]); } else { li.appendChild(hd); const sub = E('ul'); r.items.forEach((x) => { const s2 = E('li'); rich(s2, x); sub.appendChild(s2); }); li.appendChild(sub); }
+      ul.appendChild(li); });
+    card.appendChild(ul); el.appendChild(card); });
 })();
 </script>
 </body></html>
