@@ -850,6 +850,10 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   </section>
 
   <section class="pu-sec" id="fi" hidden>
+    <h2>ASC y renovaciones (prioridad ALTA): cartera, agendas y cierres</h2>
+    <div class="ar-g" data-draw="ar-g" data-source="asc_dic renov_dic"></div>
+    <div class="pu-wrap"><table class="pu-t ar-t" data-source="asc_dic renov_dic" data-notot><thead><tr><th class="l" rowspan="2">Sucursal</th><th colspan="5">ASC</th><th colspan="5">Renovaciones (prioridad ALTA)</th></tr><tr><th>Cartera</th><th>Agendados</th><th>% agendado</th><th>Cierres</th><th>Cierre / agendados</th><th>Cartera</th><th>Agendados</th><th>% agendado</th><th>Cierres</th><th>Cierre / agendados</th></tr></thead><tbody data-draw="ar-t"></tbody></table></div>
+    <p class="pu-note">Cartera = clientes de la base de diciembre asignados a la sucursal (en renovaciones, solo prioridad ALTA). Agendados = clientes con agenda registrada. Cierres = ventas a clientes de la cartera (Informe Diario o venta verificada en Llaima/Quiter, el mayor de los dos). Meta de agenda: 10 % de la cartera.</p>
     <h2>Crédito y Forum sobre lo facturado (Quiter)</h2>
     <div class="pu-fiq" data-draw="c-fiq" data-source="pnt_credito"></div>
     <div class="pu-wrap">
@@ -2363,14 +2367,14 @@ dash.draw('dic-res', (el) => {
   gg.appendChild(gauge('Venta vs meta · avance del mes', String(ven), `${P1(pct(ven, meta))} % de la meta`, ven, meta, [[objZ, AZ, objZ], [meta, AM, meta]], ven >= objZ ? GR : (ven >= objZ * 0.9 ? AM : RD),
     [[AZ, `Objetivo a hoy (día ${DO} de ${DM})`, `${objZ} · ${ven - objZ >= 0 ? '+' : ''}${ven - objZ} UU`, ven >= objZ ? 'c-ok' : 'c-bad'], [AM, 'Meta comercial zona', `${meta} · faltan ${falta}`], [GR, 'Ritmo necesario', `${P1(falta / Math.max(1, resto))} UU por día`], [ven >= objZ ? GR : RD, 'Cumplimiento a hoy', `${P1(pct(ven, objZ))} %`, ven >= objZ ? 'c-ok' : 'c-bad']]));
   const rA = DA.filter((r) => r.riesgo === 'Alto').length, rM = DA.filter((r) => r.riesgo === 'Medio').length, rB = DA.filter((r) => r.riesgo === 'Bajo').length;
-  gg.appendChild(gauge('Ventas abiertas · respaldo', `${rB}/${DA.length}`, 'con pie de 10 % o más', rB, DA.length, [], rA ? RD : (rM ? AM : GR),
-    [[GR, 'Riesgo bajo: pie 10 % o más', String(rB)], [AM, 'Riesgo medio: solo crédito o pie bajo', String(rM), rM ? 'c-warn' : ''], [RD, 'Riesgo alto: sin pagos, VPP ni crédito', String(rA), rA ? 'c-bad' : 'c-ok']]));
+  gg.appendChild(gauge('Ventas abiertas · ¿cuántas tienen abono?', `${rB}/${DA.length}`, 'con pie de 10 % o más', rB, DA.length, [], rA ? RD : (rM ? AM : GR),
+    [[GR, 'Pie de 10 % o más (seguras)', String(rB)], [AM, 'Solo crédito o pie menor a 10 %', String(rM), rM ? 'c-warn' : ''], [RD, 'Sin ningún abono (se pueden caer)', String(rA), rA ? 'c-bad' : 'c-ok']]));
   gg.appendChild(gauge('TC digital (Pulso) · real vs meta', P1(TZ.tc_digital || 0) + ' %', `real · ${TZ.venta_digital || 0} ventas de ${TZ.leads_asignados || 0} leads`, TZ.tc_digital || 0, 8, [[4.1, AM, 'Meta 4,1 %']], (TZ.tc_digital || 0) >= 4.1 ? GR : RD,
     [[AM, 'Meta de diciembre (círculo)', '4,1 %'], [AZ, 'Leads digitales asignados', N(TZ.leads_asignados || 0)], [AZ, 'Tiempo de contacto', P1(TZ.tiempo_h || 0) + ' h', (TZ.tiempo_h || 0) < 2 ? 'c-ok' : 'c-bad'], [RD, 'Leads atrasados (Llaima)', N(A.length), A.length ? 'c-bad' : 'c-ok']]));
-  [['asc_dic', 'Cartera ASC'], ['renov_dic', 'Renovaciones (prioridad ALTA)']].forEach(([id, tt]) => { if (dash.data(id).status !== 'ok') return; const AS = PU.rows(id).filter((r) => r.tipo_fila === 'suc'); const ca = AS.reduce((a, r) => a + r.cartera, 0), ag = AS.reduce((a, r) => a + r.agendas, 0), ci = AS.reduce((a, r) => a + Math.max(r.cierres_informe, r.ventas_verificadas), 0);
+  [].forEach(([id, tt]) => { if (dash.data(id).status !== 'ok') return; const AS = PU.rows(id).filter((r) => r.tipo_fila === 'suc'); const ca = AS.reduce((a, r) => a + r.cartera, 0), ag = AS.reduce((a, r) => a + r.agendas, 0), ci = AS.reduce((a, r) => a + Math.max(r.cierres_informe, r.ventas_verificadas), 0);
     gg.appendChild(gauge(tt + ' · agendado', String(ag), `agendas de ${ca} clientes`, ag, ca, [[Math.round(ca * 0.1), AM, '10 %']], ag >= ca * 0.1 ? GR : RD,
       [[AZ, 'Cartera diciembre', N(ca)], [GR, 'Cierres', String(ci)], [AM, 'Ventas esperadas al 5 %', String(Math.round(ca * 0.05))]])); });
-  if (dash.data('leads_descartes').status === 'ok') { const DS0 = PU.rows('leads_descartes'); const d4 = DS0.filter((r) => r.acciones >= 4).length; const DU = dash.data('leads_duplicados').status === 'ok' ? PU.rows('leads_duplicados').filter((r) => r.tipo_fila === 'cli' && /distinto asesor/.test(r.tipo)).length : null;
+  if (false && dash.data('leads_descartes').status === 'ok') { const DS0 = PU.rows('leads_descartes'); const d4 = DS0.filter((r) => r.acciones >= 4).length; const DU = dash.data('leads_duplicados').status === 'ok' ? PU.rows('leads_duplicados').filter((r) => r.tipo_fila === 'cli' && /distinto asesor/.test(r.tipo)).length : null;
     gg.appendChild(gauge('Gestión de leads · calidad', `${A.length}`, 'leads atrasados (Atrasos LM)', Math.max(0, 100 - A.length), 100, [], A.length > 40 ? RD : (A.length > 10 ? AM : GR),
       [[RD, 'Descartados con menos de 4 acciones', `${DS0.length - d4} de ${DS0.length}`, DS0.length - d4 ? 'c-bad' : 'c-ok'], [AM, 'Clientes con 2 asesores (duplicados)', DU == null ? '—' : String(DU), DU ? 'c-warn' : ''], [AZ, 'Leads gestionados (Pulso)', `${N(TZ.gestionados || 0)} de ${N(TZ.leads_asignados || 0)}`]])); }
   if (dash.data('semaforo').status === 'ok') {
@@ -3715,6 +3719,33 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
       if (r.items.length === 1) { li.append(hd, ' '); rich(li, r.items[0]); } else { li.appendChild(hd); const sub = E('ul'); r.items.forEach((x) => { const s2 = E('li'); rich(s2, x); sub.appendChild(s2); }); li.appendChild(sub); }
       ul.appendChild(li); });
     card.appendChild(ul); el.appendChild(card); });
+})();
+</script>
+<script>
+(() => {
+  const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+.ar-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 14px}@media (max-width:900px){.ar-g{grid-template-columns:1fr}}
+.ar-c{background:#fff;border:1px solid #E3E7EE;border-radius:14px;padding:14px 16px}.ar-c h3{margin:0 0 10px;font-size:15px}
+.ar-f{display:flex;flex-direction:column;gap:8px}.ar-r{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:10px;font-size:13px}.ar-r>span:last-child{white-space:nowrap;color:#374151}.ar-r b{font-size:15px}
+.ar-bar{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 8px;color:#fff;font-weight:700;font-size:12.5px;min-width:34px;white-space:nowrap}
+.ar-s{margin-top:10px;font-size:13px;color:#374151;background:#F3F7FD;border-radius:8px;padding:8px 10px}.ar-t td,.ar-t th{text-align:center}.ar-t td.l,.ar-t th.l{text-align:left}` }));
+  const SO = ['Tolosa', 'Alemania', 'Las Banderas', 'Caupolicán', 'Picarte', 'Las Ánimas'];
+  const rows = (id) => (PU.rows(id) || []).filter((r) => r.tipo_fila === 'suc' && (!PU.suc() || r.sucursal === PU.suc()));
+  const cie = (r) => Math.max(r.cierres_informe || 0, r.ventas_verificadas || 0);
+  const pc = (a, b) => b ? String(Math.round(1000 * a / b) / 10).replace('.', ',') + ' %' : '—';
+  const sum = (L) => ({ cartera: L.reduce((a, r) => a + r.cartera, 0), agendas: L.reduce((a, r) => a + r.agendas, 0), cierres: L.reduce((a, r) => a + cie(r), 0) });
+  dash.draw('ar-g', (el) => { el.replaceChildren(); if (!PU.rows('asc_dic')) return;
+    [['asc_dic', 'ASC'], ['renov_dic', 'Renovaciones (prioridad ALTA)']].forEach(([id, tt]) => { if (!PU.rows(id)) return; const z = sum(rows(id)); const c = E('div', 'ar-c'); c.appendChild(E('h3', '', tt));
+      const f = E('div', 'ar-f'); const mx = Math.max(1, z.cartera);
+      [['Cartera', z.cartera, '#94A3B8', ''], ['Agendados', z.agendas, z.agendas >= z.cartera * 0.1 ? '#16A34A' : '#C62828', `${pc(z.agendas, z.cartera)} de la cartera · meta 10 %`], ['Cierres', z.cierres, '#104990', `${pc(z.cierres, z.agendas)} de los agendados`]].forEach(([n, v, col, sub]) => {
+        const r = E('div', 'ar-r'); r.appendChild(E('span', '', n)); const w = E('div'); const b = E('div', 'ar-bar', String(v)); b.style.background = col; b.style.width = Math.max(4, 100 * v / mx) + '%'; w.appendChild(b); r.appendChild(w); r.appendChild(E('span', '', sub)); f.appendChild(r); });
+      c.appendChild(f); c.appendChild(E('div', 'ar-s', `De ${z.cartera} clientes en cartera se han agendado ${z.agendas} y se han cerrado ${z.cierres}. Para la meta de 10 % faltan ${Math.max(0, Math.ceil(z.cartera * 0.1) - z.agendas)} agendas.`)); el.appendChild(c); }); });
+  dash.draw('ar-t', (tb) => { tb.replaceChildren(); if (!PU.rows('asc_dic')) return; const A = rows('asc_dic'), R = rows('renov_dic');
+    const line = (tr, x) => { if (!x) { for (let i = 0; i < 5; i++) PU.td(tr, '—'); return; } PU.td(tr, PU.num(x.cartera)); PU.td(tr, PU.num(x.agendas)); const p = PU.td(tr, pc(x.agendas, x.cartera)); p.style.color = x.agendas >= x.cartera * 0.1 ? '#15803D' : '#B91C1C'; p.style.fontWeight = '700'; PU.td(tr, PU.num(x.cierres)); PU.td(tr, pc(x.cierres, x.agendas)); };
+    SO.filter((s) => !PU.suc() || s === PU.suc()).forEach((s) => { const a = A.find((r) => r.sucursal === s), r = R.find((y) => y.sucursal === s); const tr = tb.insertRow(); PU.td(tr, s, 'l');
+      line(tr, a && { cartera: a.cartera, agendas: a.agendas, cierres: cie(a) }); line(tr, r && { cartera: r.cartera, agendas: r.agendas, cierres: cie(r) }); });
+    const tt = tb.insertRow(); tt.className = 'tot'; PU.td(tt, PU.suc() ? `Total ${PU.suc()}` : 'Total zona', 'l'); line(tt, sum(A)); line(tt, sum(R)); });
 })();
 </script>
 </body></html>
