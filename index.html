@@ -1834,7 +1834,7 @@ dash.calc('tc_zona', { title: 'Contactabilidad zona', description: 'Tiempo de co
 [['k-tc-t', 'tiempo', 'h'], ['k-tc-d', 'tc', 'p'], ['k-tc-s', 'sin', 'n'], ['k-l-st', 'sin_trabajar', 'n']].forEach(([n, fld, k]) => dash.draw(n, (el) => { const d = dash.data('tc_zona'); if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; } const v = d.data[0][fld];
   el.textContent = v == null ? '—' : k === 'h' ? v.toLocaleString('es-CL') + ' h' : k === 'p' ? PU.pct1(v) : PU.num(v);
   if (k === 'h') el.className = v >= 3 ? 'pu-bad' : v >= 2 ? 'pu-warn' : 'pu-ok'; if (k === 'p') el.className = v >= 4.1 ? 'pu-ok' : 'pu-bad'; }));
-const puTcRows = () => { const f = PU.suc(), x = PU.ase(); return (PU.rows('tiempos_contacto') || []).filter((r) => r.nivel === 'Asesor' && r.leads_asignados >= 5 && (!f || r.sucursal === f) && (!x || r.asesor === x)); };
+const puTcRows = () => { const f = PU.suc(), x = PU.ase(); return (PU.rows('tiempos_contacto') || []).filter((r) => r.nivel === 'Asesor' && !PU.esJefe(r.asesor) && r.leads_asignados >= 5 && (!f || r.sucursal === f) && (!x || r.asesor === x)); };
 dash.draw('c-tc', (el) => { if (!PU.wait(el, 'tiempos_contacto')) return; const C = PU.C;
   PU.hbars(el, puTcRows().filter((r) => r.tiempo_h != null).sort((a, b) => b.tiempo_h - a.tiempo_h).map((r) => ({ label: r.asesor, text: `${r.tiempo_h.toLocaleString('es-CL')} h · ${r.sucursal}`,
     segs: [{ v: r.tiempo_h, color: r.tiempo_h >= 3 ? C.rojo : r.tiempo_h >= 2 ? C.amarillo : C.verde, name: 'Tiempo de contacto', detail: `${r.sucursal} · ${r.leads_asignados} leads digitales asignados · ${r.gestionados} gestionados\n${r.sin_gestion_oportuna} sin gestión oportuna (${PU.pct(r.pct_sin_gestion)}) · ${r.act_lead.toLocaleString('es-CL')} actividades por lead`, go: PU.go('leads', { suc: r.sucursal }) }] })), { labW: 140, rowH: 22, aria: 'Tiempo de contacto por asesor comercial' }); });
@@ -1848,7 +1848,8 @@ dash.draw('t-tc', (tb) => { if (!PU.status(tb, 'tiempos_contacto', 12)) return; 
     row = (r, grp) => { const tr = document.createElement('tr'); if (grp) tr.className = 'grp'; PU.td(tr, grp ? s : r.asesor, 'l'); PU.td(tr, PU.num(r.leads_asignados)); PU.td(tr, PU.num(r.gestionados));
       PU.td(tr, r.tiempo_h == null ? '—' : r.tiempo_h.toLocaleString('es-CL') + ' h', hc(r.tiempo_h)); PU.td(tr, `${r.sin_gestion_oportuna} (${PU.pct(r.pct_sin_gestion)})`, r.pct_sin_gestion >= 15 ? 'pu-bad' : '');
       PU.td(tr, r.pct_no_contesta == null ? '—' : PU.pct1(r.pct_no_contesta)); PU.td(tr, r.act_lead.toLocaleString('es-CL')); PU.td(tr, PU.num(r.venta_retail)); PU.td(tr, PU.num(r.venta_digital)); PU.td(tr, PU.pct1(r.tc_digital), r.tc_digital >= 4.1 ? 'pu-ok' : 'pu-bad'); PU.td(tr, PU.pct(r.cumpl_tc)); PU.td(tr, PU.num(r.venta_acida ?? 0)); return tr; };
-    out.push(row(t, true)); all.filter((r) => r.sucursal === s && r.nivel === 'Asesor').sort((a, b) => (b.tiempo_h || 0) - (a.tiempo_h || 0)).forEach((r) => out.push(row(r, false))); }
+    out.push(row(t, true)); all.filter((r) => r.sucursal === s && r.nivel === 'Asesor' && !PU.esJefe(r.asesor)).sort((a, b) => (b.tiempo_h || 0) - (a.tiempo_h || 0)).forEach((r) => out.push(row(r, false)));
+    all.filter((r) => r.sucursal === s && r.nivel === 'Asesor' && PU.esJefe(r.asesor)).forEach((r) => { const tr = row(r, false); tr.className = 'pu-jefe-row'; tr.cells[0].textContent = `Jefe de sucursal · ${r.asesor} (no es asesor; sus leads suman a la sucursal)`; out.push(tr); }); }
   const z = all.find((r) => r.nivel === 'Zona'); if (z && !f && row) { const tr = row(z, false); tr.className = 'tot'; tr.cells[0].textContent = 'Total zona'; out.push(tr); }
   tb.replaceChildren(...out); });
 const puFi = () => { const f = PU.suc(); return (PU.rows('fi_sucursal') || []).filter((r) => !f || r.sucursal === f); };
@@ -2022,8 +2023,12 @@ dash.draw('t-nc2', (tb) => { if (!PU.status(tb, 'notas_credito', 5)) return; con
   const nn = rows.filter((r) => !r.refacturada).length; const t = document.createElement('tr'); t.className = 'tot'; PU.td(t, `${f || 'Zona'}: ${rows.length} NC emitidas · ${rows.length - nn} refacturadas (se netean) · ${nn} restan en noviembre`, 'l').colSpan = 6; tb.appendChild(t); });
 
 PU.ase = () => (dash.params().ase || '');
+PU.JEFES_BASE = ['Valentina Estevan', 'Pablo Navarrete', 'Halvaro Manríquez', 'Jordan Araneda', 'Eder Flores'];
+PU._nrm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+PU.jefes = () => { const d = (PU.rows('dotacion') || []).filter((r) => r.tipo === 'Jefe').map((r) => r.nombre); return [...new Set([...PU.JEFES_BASE, ...d])]; };
+PU.esJefe = (n) => { const x = PU._nrm(n); return !!x && PU.jefes().some((j) => x === PU._nrm(j)); };
 document.querySelectorAll('#f-ord').forEach((sel) => { sel.value = dash.params().ord || ''; sel.addEventListener('change', () => dash.setParams({ ord: sel.value })); });
-dash.draw('f-ase-opts', (sel) => { const f = PU.suc(); const A = (PU.rows('leads_ase') || []).filter((r) => !f || r.sucursal === f).map((r) => r.asesor); const cur = PU.ase();
+dash.draw('f-ase-opts', (sel) => { const f = PU.suc(); const A = (PU.rows('leads_ase') || []).filter((r) => (!f || r.sucursal === f) && !PU.esJefe(r.asesor)).map((r) => r.asesor); const cur = PU.ase();
   const names = [...new Set(A)].sort((a, b) => a.localeCompare(b)); if (cur && !names.includes(cur)) names.unshift(cur);
   sel.replaceChildren(...[['', 'Todos'], ...names.map((n) => [n, n])].map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; })); sel.value = cur;
   if (!sel.dataset.on) { sel.dataset.on = '1'; sel.addEventListener('change', () => dash.setParams({ ase: sel.value })); } });
@@ -3785,6 +3790,19 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
         const u = tr.insertCell(); u.className = 'u'; u.textContent = r.unidad; const pr = PX[r.patente] > 1000 ? PX[r.patente] : r.precio_cc; const q = tr.insertCell(); q.className = 'n'; q.textContent = pr > 1000 ? MM(pr).replace(' MM', ' M') : 'Sin precio'; if (!(pr > 1000)) q.classList.add('b');
         const d = tr.insertCell(); d.className = 'n' + (r.dps > 180 ? ' b' : r.dps > 90 ? ' w' : ''); d.textContent = r.dps + ' d'; const m = tr.insertCell(); m.className = 'n' + ((r.dias_sin_mod_precio || 0) >= 30 ? ' w' : ''); m.textContent = (r.dias_sin_mod_precio ?? '—') + ' d'; });
       c.appendChild(t); el.appendChild(c); }); });
+})();
+</script>
+<script>
+(() => {
+  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+tr.pu-jefe-row td{font-style:italic;color:#6B7280;background:#FAFAFB}
+.pu-jtag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#E8EEF8;color:#104990;font-size:10.5px;font-weight:700;font-style:normal;white-space:nowrap;vertical-align:1px}` }));
+  // Marca a los jefes de sucursal donde aparecen como responsables, para no confundirlos con asesores comerciales
+  const mark = (root) => { if (!PU.esJefe) return; root.querySelectorAll('td').forEach((td) => { if (td.dataset.jm || td.children.length || td.closest('#equipo, table[data-source~="dotacion"], table[data-source~="equipo"]')) return; const t = td.textContent.trim(); if (t.length < 5 || t.length > 40 || !PU.esJefe(t)) return;
+      td.dataset.jm = '1'; td.dataset.xl = t + ' (jefe de sucursal)'; const g = document.createElement('span'); g.className = 'pu-jtag'; g.textContent = 'Jefe de sucursal'; td.appendChild(g); }); };
+  let q = false; const run = () => { q = false; mark(document.body); };
+  new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true });
+  run();
 })();
 </script>
 </body></html>
