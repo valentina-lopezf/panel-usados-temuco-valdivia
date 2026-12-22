@@ -251,7 +251,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
         <button class="pu-tab" data-tab="sinabono" data-grp="g-ven" hidden>Ventas abiertas sin abono</button>
         <button class="pu-tab" data-tab="perdidas" data-grp="g-ven" hidden>Caídas y NC</button>
     <button class="pu-tab" data-tab="empresa" data-grp="g-ven" hidden>Ventas a empresas</button>
-    <button class="pu-tab" data-tab="cruce" data-grp="g-ven" hidden>Informe vs Pulso</button>
+    <button class="pu-tab" data-tab="cruce" data-grp="g-res" hidden>Informe vs Pulso</button>
     <button class="pu-tab" data-tab="leads-cal" data-grp="g-lea" hidden>Resumen de leads</button><button class="pu-tab" data-tab="leads-atr" data-grp="g-lea" hidden>Atrasados</button>
     <button class="pu-tab" data-tab="leads-alt" data-grp="g-lea" hidden>Unidad vendida o reservada</button> <button class="pu-tab" data-tab="leads-dup" data-grp="g-lea" hidden>Duplicados</button>
     <button class="pu-tab" data-tab="leads-ctc" data-grp="g-lea" hidden>Contactabilidad (Pulso)</button>
@@ -1029,9 +1029,9 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   </section>
 
   <section class="pu-sec" id="cruce" hidden>
-<h2>Ventas de diciembre: Informe Diario vs Pulso vs venta real</h2>
+<h2>Informe Diario vs Pulso · ventas de diciembre</h2>
 <div class="pu-crp" data-draw="c-crp" data-source="cruce_pulso"></div>
-<h3 style="margin:18px 0 6px">Cuadratura diaria: Informe Diario vs Pulso</h3>
+<h3 style="margin:18px 0 6px">Diferencia por sucursal</h3>
 <div class="pu-wrap"><table class="pu-t rs-cq" data-source="cuadre_ventas"><thead><tr><th class="l">Sucursal</th><th>Pulso</th><th>Informe Diario</th><th>Diferencia</th></tr></thead><tbody data-draw="cq-t"></tbody></table></div>
 <div data-draw="cq-pq" data-source="cuadra_texto"></div>
 <h3 style="margin:18px 0 6px">Detalle por asesor comercial</h3>
@@ -2407,7 +2407,7 @@ dash.draw('dic-res', (el) => {
     th.append(h1, h2); const bd = E('tbody'); L.forEach((r) => bd.appendChild(mk(r))); if (!fS && Z) bd.appendChild(mk(Z, 'tot')); tb.append(th, bd); w.appendChild(tb);
     out.append(E('h2', 'rs-h', 'Indicadores por sucursal vs meta'), w, E('p', 'pu-note', `Verde: cumple la meta · amarillo: cerca (80 % de la meta o más) · rojo: bajo. ${sm.fuentes || ''}`));
   }
-  if (dash.data('cuadre_ventas').status === 'ok') {
+  if (false && dash.data('cuadre_ventas').status === 'ok') {
     const CQ = PU.rows('cuadre_ventas'), cm = (PU.rows('cuadre_meta') || [])[0] || {}, f0 = PU.suc();
     const L = CQ.filter((r) => r.sucursal !== 'Total zona' && (!f0 || r.sucursal === f0)), T = CQ.find((r) => r.sucursal === 'Total zona');
     const df = (a, b) => a === b ? 'igual' : (a > b ? '+' : '−') + Math.abs(a - b);
@@ -2417,7 +2417,7 @@ dash.draw('dic-res', (el) => {
       tbl(['Sucursal', 'Meta', 'Venta real (panel)', 'Facturadas + abiertas', 'Reportería', 'vs real', 'Informe Diario', 'vs real', 'Pulso', 'vs real', 'Proyección panel', 'Proyección reportería'], L.map((r) => mk(r)), f0 ? null : mk(T, 'tot')),
       E('p', 'pu-note', cm.nota || ''));
   }
-  if (dash.data('cuadre_ventas').status === 'ok' && PU.rows('cuadre_ventas').some((r) => r.rep_acum != null)) {
+  if (false && dash.data('cuadre_ventas').status === 'ok' && PU.rows('cuadre_ventas').some((r) => r.rep_acum != null)) {
     const CQ = PU.rows('cuadre_ventas'), f0 = PU.suc();
     const L = CQ.filter((r) => r.sucursal !== 'Total zona' && (!f0 || r.sucursal === f0)), T = CQ.find((r) => r.sucursal === 'Total zona');
     const sg = (n) => n === 0 ? 'cuadra' : (n > 0 ? '+' : '−') + Math.abs(n);
