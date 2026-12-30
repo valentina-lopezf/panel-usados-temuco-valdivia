@@ -240,7 +240,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <button class="pu-grp" data-grp="g-pat">Buscar patente</button>
     <button class="pu-grp" data-grp="g-calc">Calculadora</button>
     <button class="pu-grp" data-grp="g-inf">Informes PDF</button>
-    
+    <button class="pu-grp" data-grp="g-mes">Mes a mes</button>
   </nav>
   <nav class="pu-tabs pu-subtabs" id="subtabs" aria-label="Pestañas de la sección">
     <button class="pu-tab is-on" data-tab="resumen" data-grp="g-res">Vista general</button>
@@ -265,7 +265,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
     <button class="pu-tab" data-tab="renovaciones" data-grp="g-fi" hidden>Renovaciones</button> <button class="pu-tab" data-tab="renov-asc" data-grp="g-fi" hidden>Renovación + ASC</button>
     <button class="pu-tab" data-tab="scf" data-grp="g-fi" hidden>Santander SCF</button>
    
-    
+    <button class="pu-tab" data-tab="mes" data-grp="g-mes" hidden>Mes a mes</button>
     <button class="pu-tab" data-tab="patente" data-grp="g-pat" hidden>Buscar patente</button>
     <button class="pu-tab" data-tab="calc" data-grp="g-calc" hidden>Calculadora de descuentos</button>
     <button class="pu-tab" data-tab="stock" data-grp="g-stk" hidden>Stock</button>
@@ -503,7 +503,7 @@ details.pu-more { margin-top: 4px; } details.pu-more > summary { cursor: pointer
   <section class="pu-sec" id="leads-dup" hidden><h2>Leads duplicados de diciembre: clientes que llegaron más de una vez</h2><div data-draw="ldup2k" data-source="leads_dup_zona leads_dup_res"></div><div class="pu-wrap"><table class="pu-t" data-source="leads_dup_res"><thead><tr><th class="l">Sucursal / asesor comercial</th><th>Leads del mes</th><th>Clientes distintos</th><th>Clientes con 2+ leads</th><th>Leads de esos clientes</th><th>Unidades (patentes) involucradas</th><th>Repiten la misma unidad</th><th>Piden otra unidad</th></tr></thead><tbody data-draw="ldup2"></tbody></table></div><p class="pu-note">Llaima 30-12 09:14, leads creados desde el 01-12. Un cliente es el mismo RUT (o el mismo celular si no hay RUT). "Repiten la misma unidad" = todos sus leads son por la misma patente (lead repetido: debió gestionarse en el primero). "Piden otra unidad" = el cliente consultó por autos distintos (oportunidad de ofrecer alternativas). La fila del asesor solo aparece si tiene clientes repetidos.</p></section>
 <section class="pu-sec" id="leads-alt" hidden><h2>Leads de unidades vendidas o reservadas: alternativas para ofrecer</h2><div data-draw="lalt-k" data-source="leads_alternativas"></div><div class="pu-wrap"><table class="pu-t" data-source="leads_alternativas"><thead><tr><th class="l">Sucursal / asesor comercial</th><th class="l">Cliente</th><th>Lead</th><th class="l">Unidad que pidió</th><th>Situación de la unidad</th><th>Precio</th><th class="l">Mejor alternativa</th><th class="l">Por qué</th><th>Alternativas</th></tr></thead><tbody data-draw="lalt"></tbody></table></div><p class="pu-note">Leads abiertos (asignados, en gestión o calificados) creados desde el 15-11 cuya unidad ya no está disponible: vendida o en venta en Llaima (30-12 09:14), reservada o pendiente legal en Pulso (Det. Inventario 30-12 09:14). Se excluyen los leads del mismo cliente que compró la unidad. Alternativas = stock disponible de todo el país (en sucursal, en tránsito, traslado o taller) con precio ±12 %, año ±2 y ±40 mil km; se ordenan priorizando: nuestra zona, mismo segmento (SUV, pasajero, camioneta), misma marca y modelo, menor precio, más nuevo, menos km, ya en sucursal y menos leads compitiendo. Haz clic en la fila para ver las 6 alternativas.</p></section>
   <section class="pu-sec" id="renov-asc" hidden><h2>Clientes que están en la cartera de Renovación y en ASC a la vez</h2><div data-draw="rasc-k" data-source="renov_asc_cruce"></div><div class="pu-wrap"><table class="pu-t" data-source="renov_asc_cruce"><thead><tr><th class="l">Sucursal / cliente</th><th>RUT</th><th>Prioridad renovación</th><th class="l">Producto a renovar</th><th class="l">Vendedor renovación</th><th class="l">Aprobado ASC (modelo)</th><th>Monto aprobado</th><th>Pie</th><th>Aprobado el</th><th class="l">Vendedor ASC</th><th class="l">Contacto</th><th>Compró en dic.</th></tr></thead><tbody data-draw="rasc"></tbody></table></div><p class="pu-note">Base del mes: archivo "RENOV - ASC Temuco-valdivia" (periodo 12-2026). Renovación = toda la cartera (alta, media y baja; la prioridad alta es la del embudo). ASC = créditos aprobados el mes anterior sin compra. Mismo RUT en ambas bases = cliente que ya tiene crédito aprobado y además le toca renovar: es el cliente más caliente para cerrar. Compró en dic. = tiene venta abierta o facturada en Llaima desde el 01-12. Cada mes se agrega la base nueva.</p></section>
-
+<section class="pu-sec" id="mes" hidden><div data-draw="mes" data-source="historico"></div></section>
   <section class="pu-sec" id="leads-atr" hidden>
     <div class="pu-sel">
       <label class="pu-filter" for="f-ase">Asesor comercial
