@@ -1,5 +1,105 @@
 [
  {
+  "desde": "31-12 12:55",
+  "hasta": "31-12 15:13",
+  "resumen": "La venta sube de 122 a 126 con cinco aperturas que se suman y una anulada. Dos de las abiertas no registran ningún pago.",
+  "indicadores": [
+   [
+    "Venta del panel",
+    122,
+    126,
+    false,
+    "meta 188"
+   ],
+   [
+    "Facturadas en Quiter (netas)",
+    99,
+    99,
+    false,
+    "misma base de Quiter"
+   ],
+   [
+    "Facturadas en Llaima, aún no en Quiter",
+    5,
+    12,
+    false,
+    "por registrar"
+   ],
+   [
+    "Abiertas sin facturar",
+    18,
+    15,
+    true,
+    "6 facturadas, 1 anulada, 4 nuevas"
+   ]
+  ],
+  "movimientos": [
+   [
+    "+5",
+    "ok",
+    "Aperturas que se suman",
+    "VPCZ39 (Las Banderas), SDJH95 y VYBJ23 (Caupolicán), TRFP76 y VJCS26 (Las Ánimas)."
+   ],
+   [
+    "−1",
+    "no",
+    "Anulada",
+    "LFVF58 (Picarte)."
+   ],
+   [
+    "7",
+    "ok",
+    "Facturadas en Llaima desde la actualización anterior",
+    "RGSF81, KLGV10, KRFB84 (Tolosa); SJYY89 (Alemania); VTLK13, VYVD55 (Las Banderas); TRFP76 (Las Ánimas)."
+   ],
+   [
+    "2",
+    "no",
+    "Abiertas sin ningún pago",
+    "VPCZ39 (Las Banderas) y VJCS26 (Las Ánimas)."
+   ]
+  ],
+  "sucursales": [
+   [
+    "Tolosa",
+    45,
+    45,
+    46
+   ],
+   [
+    "Alemania",
+    11,
+    11,
+    24
+   ],
+   [
+    "Las Banderas",
+    28,
+    29,
+    32
+   ],
+   [
+    "Caupolicán",
+    21,
+    23,
+    32
+   ],
+   [
+    "Picarte",
+    8,
+    7,
+    30
+   ],
+   [
+    "Las Ánimas",
+    9,
+    11,
+    24
+   ]
+  ],
+  "cuadratura": "Panel: 126. Informe Diario: 125. Pulso muestra 109 en su detalle (ventas cargadas a las 11:14)."
+ },
+ {
   "desde": "31-12 09:03",
   "hasta": "31-12 12:55",
   "resumen": "La venta sube de 121 a 122 con una apertura nueva en Tolosa, y 5 ventas ya se facturaron en Llaima y esperan entrar a Quiter.",
