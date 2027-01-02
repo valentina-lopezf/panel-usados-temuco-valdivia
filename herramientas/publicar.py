@@ -37,7 +37,7 @@ ahora = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours
 body = re.sub(r'Versión publicada el [^<]*', 'Versión publicada el ' + ahora, body, count=1)
 if 'src="d3.min.js"' not in head:
     head = head.replace('<script>window.__DATA=', '<script src="d3.min.js"></script><script>window.__DATA=', 1)
-FIX = "<script id=\"redibujo\">document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-tab]'))setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},60)});var _rt;window.addEventListener('resize',function(){clearTimeout(_rt);_rt=setTimeout(function(){document.dispatchEvent(new Event('DOMContentLoaded'))},200)});</script>"
+FIX = '<script id="redibujo">(function(){var t;function redibuja(){clearTimeout(t);t=setTimeout(function(){document.dispatchEvent(new Event(\'DOMContentLoaded\'))},60)}var anchos=new WeakMap();function vigila(){if(!window.ResizeObserver)return;var ro=new ResizeObserver(function(es){var cambio=false;es.forEach(function(e){var w=Math.round(e.contentRect.width),a=anchos.get(e.target);anchos.set(e.target,w);if(w>0&&w!==a)cambio=true});if(cambio)redibuja()});document.querySelectorAll(\'.pu-sec\').forEach(function(s){ro.observe(s)})}document.addEventListener(\'DOMContentLoaded\',vigila,{once:true});document.addEventListener(\'click\',function(e){if(e.target.closest&&e.target.closest(\'[data-tab],[data-grp],summary\'))redibuja()});window.addEventListener(\'resize\',redibuja)})();</script>'
 if 'id="redibujo"' not in shim_end:
     shim_end = shim_end.replace('</head><body>', FIX + '</head><body>', 1)
 SHIMFIX_A = "const n=el.dataset.draw,fn=draws[n];try{if(fn)fn(el);"
