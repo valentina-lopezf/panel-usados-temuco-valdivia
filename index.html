@@ -1946,7 +1946,7 @@ dash.calc('tc_zona', { title: 'Contactabilidad zona', description: 'Tiempo de co
       sin: s.reduce((a, r) => a + r.sin_gestion_oportuna, 0), sin_trabajar: ls.filter((r) => !f || r.sucursal === f).reduce((a, r) => a + r.sin_trabajar, 0) }]; } });
 [['k-tc-t', 'tiempo', 'h'], ['k-tc-d', 'tc', 'p'], ['k-tc-s', 'sin', 'n'], ['k-l-st', 'sin_trabajar', 'n']].forEach(([n, fld, k]) => dash.draw(n, (el) => { const d = dash.data('tc_zona'); if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; } const v = d.data[0][fld];
   el.textContent = v == null ? '—' : k === 'h' ? v.toLocaleString('es-CL') + ' h' : k === 'p' ? PU.pct1(v) : PU.num(v);
-  if (k === 'h') el.className = v >= 3 ? 'pu-bad' : v >= 2 ? 'pu-warn' : 'pu-ok'; if (k === 'p') el.className = v >= 4.1 ? 'pu-ok' : 'pu-bad'; }));
+  if (k === 'h') el.className = v >= 3 ? 'pu-bad' : v >= 2 ? 'pu-warn' : 'pu-ok'; if (k === 'p') el.className = v >= 5 ? 'pu-ok' : 'pu-bad'; }));
 const puTcRows = () => { const f = PU.suc(), x = PU.ase(); return (PU.rows('tiempos_contacto') || []).filter((r) => r.nivel === 'Asesor' && !PU.esJefe(r.asesor) && r.leads_asignados >= 5 && (!f || r.sucursal === f) && (!x || r.asesor === x)); };
 dash.draw('c-tc', (el) => { if (!PU.wait(el, 'tiempos_contacto')) return; const C = PU.C;
   PU.hbars(el, puTcRows().filter((r) => r.tiempo_h != null).sort((a, b) => b.tiempo_h - a.tiempo_h).map((r) => ({ label: r.asesor, text: `${r.tiempo_h.toLocaleString('es-CL')} h · ${r.sucursal}`,
