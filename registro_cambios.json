@@ -1,5 +1,105 @@
 [
  {
+  "desde": "31-12 15:13",
+  "hasta": "02-01 10:06",
+  "resumen": "Cierre de diciembre: 124 ventas (66 % de la meta de 188). 122 facturadas netas en Quiter y 2 pendientes de facturar. La jefatura reporta 129 porque no resta 5 notas de crédito.",
+  "indicadores": [
+   [
+    "Venta del panel",
+    126,
+    124,
+    false,
+    "meta 188"
+   ],
+   [
+    "Facturadas en Quiter (netas)",
+    99,
+    122,
+    false,
+    "136 facturas − 14 notas de crédito"
+   ],
+   [
+    "Facturadas en Llaima, aún no en Quiter",
+    12,
+    0,
+    true,
+    "ya ingresaron todas"
+   ],
+   [
+    "Abiertas sin facturar",
+    15,
+    2,
+    true,
+    "11 facturadas, 2 anuladas"
+   ]
+  ],
+  "movimientos": [
+   [
+    "23",
+    "ok",
+    "Ingresan a Quiter",
+    "Las 12 facturadas en Llaima y 11 que estaban abiertas, todas con factura del 31-12."
+   ],
+   [
+    "−2",
+    "no",
+    "Anuladas el 31-12",
+    "WBKV37 (Las Banderas, Valentina Burgos) y RXHD45 (Las Ánimas, Pablo Navarrete)."
+   ],
+   [
+    "2",
+    "",
+    "Pendientes de facturar",
+    "TKJJ58 (Alemania, Guillermo Benavides) y ASTA13 (Las Banderas, Felipe Quappe; 0 km que se factura por el módulo Nuevos)."
+   ],
+   [
+    "5",
+    "no",
+    "Notas de crédito que jefatura no resta",
+    "SVXS61 (Tolosa), TKJK40 (Caupolicán), LFVF58 y SDPS80 (Picarte), TBVR42 (Las Ánimas)."
+   ]
+  ],
+  "sucursales": [
+   [
+    "Tolosa",
+    45,
+    45,
+    46
+   ],
+   [
+    "Alemania",
+    11,
+    11,
+    24
+   ],
+   [
+    "Las Banderas",
+    29,
+    28,
+    32
+   ],
+   [
+    "Caupolicán",
+    23,
+    23,
+    32
+   ],
+   [
+    "Picarte",
+    7,
+    7,
+    30
+   ],
+   [
+    "Las Ánimas",
+    11,
+    10,
+    24
+   ]
+  ],
+  "cuadratura": "Panel: 124. Pulso: 124 (122 facturadas + 2 abiertas). Reporte de jefatura: 129. Informe Diario, hoja de sucursales: 127."
+ },
+ {
   "desde": "31-12 12:55",
   "hasta": "31-12 15:13",
   "resumen": "La venta sube de 122 a 126 con cinco aperturas que se suman y una anulada. Dos de las abiertas no registran ningún pago.",

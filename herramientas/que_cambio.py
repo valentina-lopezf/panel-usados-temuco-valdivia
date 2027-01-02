@@ -43,7 +43,7 @@ def bloque(e):
     mv = ''.join(f'<div class="qc-mv"><i class="{c}">{h(n)}</i><div><b>{h(t)}</b><small>{h(d)}</small></div></div>'
                  for n, c, t, d in e['movimientos'])
     su = ''.join(f'<div class="qc-su"><span>{h(s)}</span><div class="qc-bar"><i style="width:{min(100, round(100*b/m))}%"></i></div>'
-                 f'<em>{b}/{m}' + (f'<u>{b-a:+d}</u>' if b != a else '') + '</em></div>' for s, a, b, m in e['sucursales'])
+                 f'<em>{b}/{m}' + (f'<u{" style=\"color:#991B1B\"" if b < a else ""}>{b-a:+d}</u>' if b != a else '') + '</em></div>' for s, a, b, m in e['sucursales'])
     return (f'<p class="qc-res">{h(e["resumen"])}</p><div class="qc-kp">{kp}</div>'
             f'<div class="qc-2"><div><h3>Movimientos</h3>{mv}</div><div><h3>Venta sobre meta por sucursal</h3>{su}</div></div>'
             f'<p class="qc-pu"><b>Cuadratura:</b> {h(e["cuadratura"])}</p>')
